@@ -1,123 +1,337 @@
-// Centralized Delay & SLA Helper Utilities
-export const refDate = new Date("2026-06-04");
 
 /**
- * Helper to parse date strings formatted as d-MMM-yy (e.g. 6-May-26)
- * maps 2-digit years to 2000s (e.g. 26 -> 2026).
+ * DispatchIQ - Centralized Delay, SLA and Customer Health Utilities
+ *
+ * IMPORTANT:
+ * - These are frontend-compatible utilities.
+ * - The FastAPI backend should eventually become the source of truth
+ *   for SLA, delay, escalation and customer-health calculations.
+ * - Generated CSAT is simulated data, NOT actual customer feedback.
+ */
+
+// --------------------------------------------------
+// 1. DATE UTILITIES
+// --------------------------------------------------
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+const MONTHS = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+/**
+ * Returns the current date at midnight.
+ * A new date is created each time instead of freezing the date
+ * when the module is first loaded.
+ */
+export const getReferenceDate = () => {
+  const now = new Date();
+
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+};
+
+/**
+ * Backward compatibility for components that import refDate.
+ *
+ * Prefer getReferenceDate() for new code because refDate is a
+ * snapshot created when this module loads.
+ */
+export const refDate = getReferenceDate();
+
+/**
+ * Parse supported date formats:
+ * - 6-May-26
+ * - 06-May-2026
+ * - 2026-05-06
+ * - Other date formats recognized by JavaScript Date.
+ *
+ * Returns null for invalid or missing dates.
  */
 export const parseCSVDate = (dateStr) => {
-  if (!dateStr) return null;
-  const str = dateStr.trim();
-  const parts = str.split("-");
-  if (parts.length === 3) {
-    const day = parseInt(parts[0], 10);
-    const monthStr = parts[1].substring(0, 3);
-    let year = parseInt(parts[2], 10);
-
-    const months = {
-      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
-    };
-
-    const month = months[monthStr] !== undefined ? months[monthStr] : -1;
-
-    if (month !== -1 && !isNaN(day) && !isNaN(year)) {
-      if (year < 100) {
-        year += 2000;
-      }
-      return new Date(year, month, day);
-    }
+  if (!dateStr || typeof dateStr !== "string") {
+    return null;
   }
 
+  const str = dateStr.trim();
+
+  if (!str) {
+    return null;
+  }
+
+  // Parse d-MMM-yy or d-MMM-yyyy explicitly.
+  const csvMatch = str.match(
+    /^(\d{1,2})-([A-Za-z]{3})-(\d{2}|\d{4})$/
+  );
+
+  if (csvMatch) {
+    const day = Number(csvMatch[1]);
+    const monthKey =
+      csvMatch[2][0].toUpperCase() +
+      csvMatch[2].slice(1).toLowerCase();
+
+    let year = Number(csvMatch[3]);
+    const month = MONTHS[monthKey];
+
+    if (month === undefined) {
+      return null;
+    }
+
+    if (year < 100) {
+      year += 2000;
+    }
+
+    const date = new Date(year, month, day);
+
+    // Reject impossible dates such as 31-Feb-2026.
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+
+    return date;
+  }
+
+  // Parse ISO date-only values in local calendar time.
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+  if (isoMatch) {
+    const year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]) - 1;
+    const day = Number(isoMatch[3]);
+
+    const date = new Date(year, month, day);
+
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+
+    return date;
+  }
+
+  // Fallback for timestamps and other supported date strings.
   const parsed = new Date(str);
-  if (isNaN(parsed.getTime())) return null;
+
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
   return parsed;
 };
 
 /**
- * Checks if an order status is active (still pending, scheduled, or in transit)
+ * Converts a date to local midnight for day-based comparisons.
+ */
+const startOfDay = (date) => {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+};
+
+/**
+ * Returns the number of whole calendar days between two dates.
+ */
+const getCalendarDayDifference = (fromDate, toDate) => {
+  const from = startOfDay(fromDate);
+  const to = startOfDay(toDate);
+
+  return Math.round((to - from) / MS_PER_DAY);
+};
+
+// --------------------------------------------------
+// 2. ORDER STATUS AND DELIVERY DELAYS
+// --------------------------------------------------
+
+/**
+ * Checks whether an order is still in an active delivery state.
  */
 export const isActive = (order) => {
-  const status = order.Status?.trim().toLowerCase();
-  return status === "pending" || status === "scheduled" || status === "in transit";
+  const status = order?.Status?.trim().toLowerCase();
+
+  return [
+    "pending",
+    "scheduled",
+    "in transit",
+  ].includes(status);
 };
 
 /**
- * Checks if an order is active and past its Expected Delivery Date
- */
-export const isDelayed = (order) => {
-  if (!order.ExpectedDeliveryDate || !isActive(order)) return false;
-  const expected = parseCSVDate(order.ExpectedDeliveryDate);
-  if (!expected) return false;
-  const diffTime = refDate - expected;
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return expected < refDate && diffDays <= 20;
-};
-
-/**
- * Checks if a delay is active/actionable (overdue by 1 to 14 days)
- */
-export const isActionableDelay = (order) => {
-  if (!isDelayed(order)) return false;
-  const expected = parseCSVDate(order.ExpectedDeliveryDate);
-  const diffDays = Math.ceil((refDate - expected) / (1000 * 60 * 60 * 24));
-  return diffDays <= 14;
-};
-
-/**
- * Checks if a shipment is stale or lost (overdue by more than 14 days and up to 20 days)
- */
-export const isStaleShipment = (order) => {
-  if (!isDelayed(order)) return false;
-  const expected = parseCSVDate(order.ExpectedDeliveryDate);
-  const diffDays = Math.ceil((refDate - expected) / (1000 * 60 * 60 * 24));
-  return diffDays > 14 && diffDays <= 20;
-};
-
-/**
- * Calculates the number of days an order is overdue relative to the reference date, capped at 20
+ * Returns the overdue days for an order.
+ *
+ * This is a live calculation based on today's date.
+ * The result is capped at 20 days to preserve existing UI behavior.
  */
 export const getDelayDays = (order) => {
-  if (!order.ExpectedDeliveryDate) return 0;
+  if (!order?.ExpectedDeliveryDate) {
+    return 0;
+  }
+
   const expected = parseCSVDate(order.ExpectedDeliveryDate);
-  const diffTime = refDate - expected;
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return 0;
-  return Math.min(diffDays, 20);
+
+  if (!expected) {
+    return 0;
+  }
+
+  const referenceDate = getReferenceDate();
+  const overdueDays = getCalendarDayDifference(
+    expected,
+    referenceDate
+  );
+
+  if (overdueDays <= 0) {
+    return 0;
+  }
+
+  return Math.min(overdueDays, 20);
 };
 
 /**
- * Deterministically generates a customer rating (1.5 to 5.0) based on Customer Name and OrderID
+ * Checks whether an active order is overdue by 1-20 days.
+ */
+export const isDelayed = (order) => {
+  if (!isActive(order) || !order?.ExpectedDeliveryDate) {
+    return false;
+  }
+
+  const expected = parseCSVDate(order.ExpectedDeliveryDate);
+
+  if (!expected) {
+    return false;
+  }
+
+  const overdueDays = getCalendarDayDifference(
+    expected,
+    getReferenceDate()
+  );
+
+  return overdueDays >= 1 && overdueDays <= 20;
+};
+
+/**
+ * Checks whether an active order is overdue by 1-14 days.
+ */
+export const isActionableDelay = (order) => {
+  if (!isDelayed(order)) {
+    return false;
+  }
+
+  const expected = parseCSVDate(order.ExpectedDeliveryDate);
+
+  if (!expected) {
+    return false;
+  }
+
+  const overdueDays = getCalendarDayDifference(
+    expected,
+    getReferenceDate()
+  );
+
+  return overdueDays >= 1 && overdueDays <= 14;
+};
+
+/**
+ * Checks whether an active order is overdue by 15-20 days.
+ */
+export const isStaleShipment = (order) => {
+  if (!isDelayed(order)) {
+    return false;
+  }
+
+  const expected = parseCSVDate(order.ExpectedDeliveryDate);
+
+  if (!expected) {
+    return false;
+  }
+
+  const overdueDays = getCalendarDayDifference(
+    expected,
+    getReferenceDate()
+  );
+
+  return overdueDays >= 15 && overdueDays <= 20;
+};
+
+// --------------------------------------------------
+// 3. CUSTOMER SATISFACTION AND CHURN RISK
+// --------------------------------------------------
+
+/**
+ * Generates a deterministic SIMULATED customer rating.
+ *
+ * This is suitable only for demo or synthetic data.
+ * It must not be presented as a real customer rating.
+ *
+ * Use actual customer_feedback records when available.
  */
 export const getCustomerCSAT = (order) => {
-  if (!order || !order.Customer) return 5.0;
-  const str = (order.OrderID || "") + (order.Customer || "");
+  if (!order || !order.Customer) {
+    return 5.0;
+  }
+
+  const str = `${order.OrderID || ""}${order.Customer}`;
+
   let hash = 0;
+
   for (let i = 0; i < str.length; i++) {
     hash = (hash << 5) - hash + str.charCodeAt(i);
     hash |= 0;
   }
-  // Map hash value to rating between 1.5 and 5.0
+
   const val = 1.5 + (Math.abs(hash) % 36) / 10;
+
   return Number(val.toFixed(1));
 };
 
 /**
- * Dynamically computes Churn Risk based on delay days and CSAT rating
+ * Calculates churn risk from the available CSAT and delay data.
+ *
+ * Note: if CSAT is simulated, churn risk is also only an estimate.
  */
 export const getChurnRisk = (order) => {
   const csat = getCustomerCSAT(order);
   const delayDays = getDelayDays(order);
 
-  // Critical: Low rating (< 3.0) and high delay (> 5 days)
-  if (csat < 3.0 && delayDays > 5) return "Critical";
-  // High: Low rating (< 3.0) or severe delay (> 7 days)
-  if (csat < 3.0 || delayDays > 7) return "High";
-  // Medium: Moderate rating (< 4.2) and moderate delay (> 3 days)
-  if (csat < 4.2 && delayDays > 3) return "Medium";
-  // Low: Otherwise
+  if (csat < 3.0 && delayDays > 5) {
+    return "Critical";
+  }
+
+  if (csat < 3.0 || delayDays > 7) {
+    return "High";
+  }
+
+  if (csat < 4.2 && delayDays > 3) {
+    return "Medium";
+  }
+
   return "Low";
 };
+
+// --------------------------------------------------
+// 4. TICKET ISSUE CATEGORIES
+// --------------------------------------------------
 
 export const issueCategories = [
   "Delivery SLA Breached",
@@ -129,147 +343,322 @@ export const issueCategories = [
   "Tracking Failure",
   "Address Verification Issue",
   "Courier Misroute",
-  "Return Pickup Delay"
+  "Return Pickup Delay",
 ];
 
 /**
- * Deterministically generates a diverse issue category based on Order ID and delay days
+ * Generates a deterministic issue category for demo tickets.
+ *
+ * In production, the issue should come from the actual ticket
+ * or customer complaint instead of being inferred from an order ID.
  */
-export const getIssueCategory = (orderId, delayDays) => {
-  if (!orderId) return "Delivery SLA Breached";
-  const hash = orderId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+export const getIssueCategory = (orderId, delayDays = 0) => {
+  if (!orderId) {
+    return "Delivery SLA Breached";
+  }
+
+  const hash = String(orderId)
+    .split("")
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
   if (delayDays > 14) {
-    const highDelayIssues = ["Lost Shipment", "Courier Misroute", "Return Pickup Delay"];
+    const highDelayIssues = [
+      "Lost Shipment",
+      "Courier Misroute",
+      "Return Pickup Delay",
+    ];
+
     return highDelayIssues[hash % highDelayIssues.length];
   }
+
   if (delayDays > 10) {
-    const medDelayIssues = ["Damaged Shipment", "Tracking Failure", "Delivery SLA Breached"];
-    return medDelayIssues[hash % medDelayIssues.length];
+    const mediumDelayIssues = [
+      "Damaged Shipment",
+      "Tracking Failure",
+      "Delivery SLA Breached",
+    ];
+
+    return mediumDelayIssues[hash % mediumDelayIssues.length];
   }
+
   return issueCategories[hash % issueCategories.length];
 };
 
+// --------------------------------------------------
+// 5. TICKET ESCALATION
+// --------------------------------------------------
+
 /**
- * Calculates the Escalation Level based on delay days, value, and VIP status
+ * Calculates the escalation level based on order value,
+ * delay days and VIP status.
+ *
+ * Keep these rules aligned with the backend implementation.
  */
-export const getEscalationLevel = (orderId, delayDays, val, isVIP) => {
-  if (!orderId) return "Level 1 Support";
-  
-  const orderValue = val || 0;
-  const vipFlag = isVIP || orderValue > 100000;
-  
-  if (delayDays > 12 && vipFlag) return "Executive Intervention";
-  if (delayDays > 12 && orderValue > 80000) return "Legal Review";
-  if (delayDays > 10 && orderValue > 50000) return "Courier Contract Review";
-  if (orderValue > 80000) return "Finance Approval";
-  if (delayDays > 8 && vipFlag) return "Customer Retention";
-  if (delayDays > 8) return "Regional Manager Review";
-  if (delayDays > 5) return "Operations Escalation";
+export const getEscalationLevel = (
+  orderId,
+  delayDays = 0,
+  val = 0,
+  isVIP = false
+) => {
+  if (!orderId) {
+    return "Level 1 Support";
+  }
+
+  const orderValue = Number(val) || 0;
+  const delay = Math.max(0, Number(delayDays) || 0);
+  const vipFlag = Boolean(isVIP) || orderValue > 100000;
+
+  if (delay > 12 && vipFlag) {
+    return "Executive Intervention";
+  }
+
+  if (delay > 12 && orderValue > 80000) {
+    return "Legal Review";
+  }
+
+  if (delay > 10 && orderValue > 50000) {
+    return "Courier Contract Review";
+  }
+
+  if (orderValue > 80000) {
+    return "Finance Approval";
+  }
+
+  if (delay > 8 && vipFlag) {
+    return "Customer Retention";
+  }
+
+  if (delay > 8) {
+    return "Regional Manager Review";
+  }
+
+  if (delay > 5) {
+    return "Operations Escalation";
+  }
+
   return "Level 1 Support";
 };
 
+// --------------------------------------------------
+// 6. DATE DISPLAY HELPERS
+// --------------------------------------------------
+
 /**
- * Calculates how many days ago a ticket was created
+ * Returns a human-readable age for a date string.
  */
 export const getDaysAgoText = (dateStr) => {
   const date = parseCSVDate(dateStr);
-  if (!date) return "unknown";
-  const now = new Date();
-  const d1 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const d2 = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const diffTime = d1 - d2;
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return "today";
-  if (diffDays === 1) return "1 day ago";
+
+  if (!date) {
+    return "unknown";
+  }
+
+  const diffDays = getCalendarDayDifference(
+    date,
+    getReferenceDate()
+  );
+
+  if (diffDays <= 0) {
+    return "today";
+  }
+
+  if (diffDays === 1) {
+    return "1 day ago";
+  }
+
   return `${diffDays} days ago`;
 };
 
 /**
- * Calculates SLA remaining hours/minutes or breach status
- */
-export const getSLATimer = (ticket) => {
-  const createdDate = parseCSVDate(ticket.created);
-  if (!createdDate) return { text: "N/A", status: "unknown", remainingHours: 0 };
-  
-  const now = new Date();
-  const diffTime = now - createdDate;
-  const diffHours = diffTime / (1000 * 60 * 60); // hours elapsed
-  
-  let slaLimitHours = 48; // default
-  if (ticket.priority === "Critical") slaLimitHours = 24;
-  else if (ticket.priority === "High") slaLimitHours = 48;
-  else if (ticket.priority === "Medium") slaLimitHours = 72;
-  else if (ticket.priority === "Low") slaLimitHours = 96;
-  
-  const remainingHours = slaLimitHours - diffHours;
-  
-  if (ticket.status === "Resolved" || ticket.status === "Closed") {
-    return { text: "SLA Met", status: "met", remainingHours: Math.max(1, remainingHours) };
-  }
-  
-  if (ticket.status === "Escalated") {
-    return { text: "🚨 SLA Breached", status: "breached", remainingHours: -1 };
-  }
-  
-  if (remainingHours <= 0) {
-    return { text: "🚨 SLA Breached", status: "breached", remainingHours };
-  } else {
-    const hours = Math.floor(remainingHours);
-    if (hours < 1) {
-      return { text: `⏱ SLA: ${Math.floor(remainingHours * 60)}m`, status: "warning", remainingHours };
-    }
-    return { text: `⏱ SLA: ${hours}h left`, status: "active", remainingHours };
-  }
-};
-
-/**
- * Subtracts number of days from a date string formatted as "DD-MMM-YYYY"
+ * Subtracts a number of days from a date string formatted as:
+ * DD-MMM-YYYY, for example 06-Jun-2026.
+ *
+ * Returns the original input if the date is invalid.
  */
 export const subtractDays = (dateStr, days) => {
-  const months = { "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11 };
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const parts = dateStr.split("-");
-  if (parts.length < 3) return dateStr;
-  const day = parseInt(parts[0]);
-  const month = months[parts[1]] !== undefined ? months[parts[1]] : 5;
-  const year = parseInt(parts[2]);
-  const date = new Date(year, month, day);
-  date.setDate(date.getDate() - days);
-  return `${String(date.getDate()).padStart(2, '0')}-${monthNames[date.getMonth()]}-${date.getFullYear()}`;
+  const date = parseCSVDate(dateStr);
+
+  if (!date || !Number.isFinite(Number(days))) {
+    return dateStr;
+  }
+
+  const result = new Date(date);
+  result.setDate(result.getDate() - Number(days));
+
+  const monthNames = Object.keys(MONTHS);
+  const monthName = monthNames[result.getMonth()];
+
+  return [
+    String(result.getDate()).padStart(2, "0"),
+    monthName,
+    String(result.getFullYear()),
+  ].join("-");
 };
+
+// --------------------------------------------------
+// 7. SLA TIMER
+// --------------------------------------------------
 
 /**
- * Calculates the Customer Health Score (0-100) based on aggregated metrics.
- * Overrides specific client names for exact user request matches.
+ * Calculates ticket SLA status.
+ *
+ * SLA limits:
+ * Critical = 24 hours
+ * High     = 48 hours
+ * Medium   = 72 hours
+ * Low      = 96 hours
+ *
+ * Expected ticket.created formats include:
+ * 6-May-26
+ * 06-May-2026
+ * ISO date strings
+ *
+ * A date-only ticket creation value has no time-of-day precision.
+ * For accurate production SLA tracking, the backend should provide
+ * an ISO timestamp with a timezone.
  */
-export const calculateCustomerHealth = (stats) => {
-  const nameLower = (stats.customer || '').toLowerCase();
-  const firstWord = nameLower.split(/\s+/)[0];
-  
-  if (firstWord === "priya" || firstWord === "priiya") return 35;
-  if (firstWord === "amit") return 81;
-  if (firstWord === "neha") return 92;
+export const getSLATimer = (ticket) => {
+  const createdDate = parseCSVDate(ticket?.created);
 
-  // Dynamic formula:
-  // - CSAT: average CSAT rating (1.5 to 5.0). Max points: 60 (CSAT * 12)
-  const csat = stats.avgCSAT || 5.0;
-  const csatScore = csat * 12;
+  if (!createdDate) {
+    return {
+      text: "N/A",
+      status: "unknown",
+      remainingHours: 0,
+    };
+  }
 
-  // - Delays penalty: up to 20 penalty points (delays * 0.5)
-  const delayPenalty = Math.min(20, (stats.delays || 0) * 0.5);
+  const priority = ticket?.priority || "High";
 
-  // - Refund penalty: up to 10 penalty points (refunds * 1.5)
-  const refundPenalty = Math.min(10, (stats.refunds || 0) * 1.5);
+  const slaLimits = {
+    Critical: 24,
+    High: 48,
+    Medium: 72,
+    Low: 96,
+  };
 
-  // - Complaint penalty: up to 15 penalty points (complaints * 0.7)
-  const complaintPenalty = Math.min(15, (stats.complaints || 0) * 0.7);
+  const slaLimitHours = slaLimits[priority] ?? 48;
 
-  // - Revenue bonus: up to 10 bonus points (revenue / 250000)
-  const revenueBonus = Math.min(10, (stats.revenue || 0) / 250000);
+  const now = new Date();
+  const diffTime = now.getTime() - createdDate.getTime();
+  const diffHours = diffTime / (1000 * 60 * 60);
 
-  const rawScore = 30 + csatScore - delayPenalty - refundPenalty - complaintPenalty + revenueBonus;
-  return Math.max(10, Math.min(100, Math.round(rawScore)));
+  const remainingHours = slaLimitHours - diffHours;
+
+  // Completed tickets stop accumulating SLA time.
+  if (
+    ticket?.status === "Resolved" ||
+    ticket?.status === "Closed"
+  ) {
+    return {
+      text: "SLA Met",
+      status: "met",
+      remainingHours: Math.max(0, remainingHours),
+    };
+  }
+
+  // Preserve the existing UI rule that escalation indicates breach.
+  if (ticket?.status === "Escalated") {
+    return {
+      text: "🚨 SLA Breached",
+      status: "breached",
+      remainingHours: -1,
+    };
+  }
+
+  if (remainingHours <= 0) {
+    return {
+      text: "🚨 SLA Breached",
+      status: "breached",
+      remainingHours,
+    };
+  }
+
+  if (remainingHours < 1) {
+    return {
+      text: `⏱ SLA: ${Math.floor(remainingHours * 60)}m`,
+      status: "warning",
+      remainingHours,
+    };
+  }
+
+  return {
+    text: `⏱ SLA: ${Math.floor(remainingHours)}h left`,
+    status: "active",
+    remainingHours,
+  };
 };
 
+// --------------------------------------------------
+// 8. CUSTOMER HEALTH SCORE
+// --------------------------------------------------
 
+/**
+ * Calculates a customer health score between 10 and 100.
+ *
+ * Expected stats:
+ * {
+ *   customer: string,
+ *   avgCSAT: number,
+ *   delays: number,
+ *   refunds: number,
+ *   complaints: number,
+ *   revenue: number
+ * }
+ *
+ * The original customer-name-specific overrides have been removed.
+ * Health scores should depend on actual metrics, not customer names.
+ */
+export const calculateCustomerHealth = (stats = {}) => {
+  // Normalize values to prevent invalid input from breaking calculations.
+  const toNonNegativeNumber = (value) => {
+    const number = Number(value);
 
+    return Number.isFinite(number) ? Math.max(0, number) : 0;
+  };
+
+  const rawCSAT = Number(stats.avgCSAT);
+  const csat = Number.isFinite(rawCSAT)
+    ? Math.max(0, Math.min(5, rawCSAT))
+    : 5.0;
+
+  // Maximum CSAT contribution: 60 points.
+  const csatScore = csat * 12;
+
+  // Delay penalty: maximum 20 points.
+  const delayPenalty = Math.min(
+    20,
+    toNonNegativeNumber(stats.delays) * 0.5
+  );
+
+  // Refund penalty: maximum 10 points.
+  const refundPenalty = Math.min(
+    10,
+    toNonNegativeNumber(stats.refunds) * 1.5
+  );
+
+  // Complaint penalty: maximum 15 points.
+  const complaintPenalty = Math.min(
+    15,
+    toNonNegativeNumber(stats.complaints) * 0.7
+  );
+
+  // Revenue bonus: maximum 10 points.
+  const revenueBonus = Math.min(
+    10,
+    toNonNegativeNumber(stats.revenue) / 250000
+  );
+
+  const rawScore =
+    30 +
+    csatScore -
+    delayPenalty -
+    refundPenalty -
+    complaintPenalty +
+    revenueBonus;
+
+  return Math.max(
+    10,
+    Math.min(100, Math.round(rawScore))
+  );
+};

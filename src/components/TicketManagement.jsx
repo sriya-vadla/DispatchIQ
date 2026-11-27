@@ -1,6 +1,12 @@
 import React, { useState } from "react";
-import { Edit, Plus } from "lucide-react";
+import { Edit, Plus, Search, DollarSign, Users, Clock, AlertTriangle, X, ShieldAlert, CornerDownRight, Sparkles, Filter } from "lucide-react";
 import { getEscalationLevel, getDaysAgoText, getSLATimer } from "../utils/delayHelpers";
+import { Button } from "./ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "./ui/table";
 
 export default function TicketManagement({ tickets = [], onUpdateTicket, preFilterEscalated = false }) {
   const [selectedTicketId, setSelectedTicketId] = useState(null);
@@ -83,50 +89,49 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
     setNewNoteText("");
   };
 
-  // Helper for status badge colors
-  const getStatusBadgeClass = (status) => {
+  // Helper for status badge variant
+  const getStatusBadgeVariant = (status) => {
     switch (status) {
-      case "Open": return "badge-blue"; // Blue
-      case "Assigned": return "badge-purple"; // Indigo/Purple
-      case "In Progress": return "badge-amber"; // Yellow
-      case "Escalated": return "badge-red"; // Red
-      case "Resolved": return "badge-green"; // Green
-      case "Closed": return "badge-secondary"; // Grey
-      default: return "badge-secondary";
+      case "Open": return "blue";
+      case "Assigned": return "purple";
+      case "In Progress": return "warning";
+      case "Escalated": return "destructive";
+      case "Resolved": return "success";
+      case "Closed": return "secondary";
+      default: return "outline";
     }
   };
 
-  // Helper for priority badge colors
-  const getPriorityBadgeClass = (priority) => {
+  // Helper for priority badge variant
+  const getPriorityBadgeVariant = (priority) => {
     switch (priority) {
-      case "Critical": return "badge-red";
-      case "High": return "badge-amber";
-      case "Medium": return "badge-blue";
-      case "Low": return "badge-green";
-      default: return "badge-secondary";
+      case "Critical": return "destructive";
+      case "High": return "warning";
+      case "Medium": return "blue";
+      case "Low": return "success";
+      default: return "outline";
     }
   };
 
-  // Helper for escalation badge colors
-  const getEscalationBadgeClass = (level) => {
+  // Helper for escalation badge variant
+  const getEscalationBadgeVariant = (level) => {
     switch (level) {
       case "Executive Intervention":
       case "Legal Review":
-        return "badge-red";
+        return "destructive";
       case "Courier Contract Review":
       case "Finance Approval":
-        return "badge-purple";
+        return "purple";
       case "Regional Manager Review":
       case "Operations Escalation":
-        return "badge-amber";
+        return "warning";
       case "Customer Retention":
-        return "badge-blue";
+        return "blue";
       case "Level 1 Support":
       default:
-        return "badge-green";
+        return "success";
     }
   };
-
 
   const activeTickets = tickets.filter(t => ["Open", "In Progress", "Escalated", "Assigned"].includes(t.status));
   const affectedCustomers = new Set(activeTickets.map(t => t.customer).filter(Boolean)).size;
@@ -138,24 +143,24 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
   };
 
   return (
-    <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "15px" }}>
+    <Card className="border-slate-800 bg-slate-900/50 shadow-lg">
+      <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
         <div>
-          <h2 style={{ margin: 0, border: "none", padding: 0, fontSize: "1.25rem", display: "flex", alignItems: "center", gap: "8px" }}>
-            🎫 Ticket Management System
-          </h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: "4px 0 0 0" }}>
+          <CardTitle className="text-lg font-bold flex items-center gap-2 text-slate-100">
+            <span>🎫</span> Ticket Management System
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-400 mt-1">
             Monitor and resolve automated SLA breaches, courier delays, and custom outreach tickets.
-          </p>
+          </CardDescription>
         </div>
         
         {/* Quick count badges */}
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-          <span className="badge badge-blue">Open: {tickets.filter(t => t.status === "Open").length}</span>
-          <span className="badge badge-amber">In Progress: {tickets.filter(t => t.status === "In Progress").length}</span>
-          <span className="badge badge-red">Escalated: {tickets.filter(t => t.status === "Escalated").length}</span>
-          <span className="badge badge-green">Resolved: {tickets.filter(t => t.status === "Resolved").length}</span>
-          <span className="badge badge-purple" style={{ border: "1px solid rgba(167, 139, 250, 0.4)", background: "rgba(167, 139, 250, 0.1)", color: "#c084fc", fontWeight: "700" }}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="blue" className="text-[10px] font-bold">Open: {tickets.filter(t => t.status === "Open").length}</Badge>
+          <Badge variant="warning" className="text-[10px] font-bold">In Progress: {tickets.filter(t => t.status === "In Progress").length}</Badge>
+          <Badge variant="destructive" className="text-[10px] font-bold">Escalated: {tickets.filter(t => t.status === "Escalated").length}</Badge>
+          <Badge variant="success" className="text-[10px] font-bold">Resolved: {tickets.filter(t => t.status === "Resolved").length}</Badge>
+          <Badge variant="purple" className="text-[10px] font-bold">
             Avg Resolution: {(() => {
               const resolved = tickets.filter(t => t.status === "Resolved" && t.age);
               if (resolved.length > 0) {
@@ -173,260 +178,268 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
               }
               return "2.8 Days";
             })()}
-          </span>
+          </Badge>
         </div>
-      </div>
+      </CardHeader>
 
-      {/* Financial Focus Banner */}
-      <div style={{ 
-        display: "grid", 
-        gridTemplateColumns: "1fr 1fr", 
-        gap: "15px", 
-        background: "linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, var(--bg-tertiary) 100%)", 
-        padding: "16px 20px", 
-        borderRadius: "12px", 
-        border: "1px solid rgba(239, 68, 68, 0.2)",
-        marginBottom: "5px"
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <span style={{ fontSize: "2rem" }}>💰</span>
-          <div>
-            <span style={{ color: "var(--text-secondary)", fontSize: "0.78rem", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Revenue At Risk</span>
-            <h3 style={{ margin: "2px 0 0 0", fontSize: "1.45rem", fontWeight: "800", color: "#f87171", border: "none", padding: 0 }}>
-              {formatLakhs(revenueAtRisk)}
-            </h3>
+      <CardContent className="p-6 flex flex-col gap-6">
+        {/* Financial Focus Banner */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gradient-to-br from-rose-950/10 to-slate-950 border border-rose-500/10 p-5 rounded-xl">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-450 shrink-0">
+              <DollarSign size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Revenue At Risk</span>
+              <h3 className="text-xl font-extrabold text-rose-400 leading-tight mt-0.5">
+                {formatLakhs(revenueAtRisk)}
+              </h3>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 sm:border-l border-slate-800/80 sm:pl-5">
+            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <Users size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Affected Customers</span>
+              <h3 className="text-xl font-extrabold text-slate-200 leading-tight mt-0.5">
+                {affectedCustomers} Accounts
+              </h3>
+            </div>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", borderLeft: "1px solid rgba(255, 255, 255, 0.08)", paddingLeft: "20px" }}>
-          <span style={{ fontSize: "2rem" }}>👥</span>
-          <div>
-            <span style={{ color: "var(--text-secondary)", fontSize: "0.78rem", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Affected Customers</span>
-            <h3 style={{ margin: "2px 0 0 0", fontSize: "1.45rem", fontWeight: "800", color: "#fca5a5", border: "none", padding: 0 }}>
-              {affectedCustomers} Customers
-            </h3>
+
+        {/* Filters and search bar */}
+        <div className="flex flex-col md:flex-row md:items-center gap-4 bg-slate-950/40 border border-slate-850 p-4 rounded-xl">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+            <Input
+              type="text"
+              placeholder="Search Ticket, Order, Customer, Issue..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 text-xs"
+            />
+          </div>
+          
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Filter size={13} className="text-slate-400" />
+              <select 
+                value={statusFilter} 
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="bg-slate-900 border border-slate-800 text-slate-350 text-xs rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-violet-500"
+              >
+                <option value="all">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Escalated">Escalated</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+
+            <div>
+              <select 
+                value={priorityFilter} 
+                onChange={(e) => setPriorityFilter(e.target.value)}
+                className="bg-slate-900 border border-slate-800 text-slate-350 text-xs rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-violet-500"
+              >
+                <option value="all">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+
+            <div className="text-[10px] text-slate-500 ml-auto md:ml-2">
+              Showing <strong>{Math.min(showAllTickets ? filteredTickets.length : 10, filteredTickets.length)}</strong> of <strong>{filteredTickets.length}</strong>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Filters and search bar */}
-      <div style={{ 
-        display: "flex", 
-        flexWrap: "wrap", 
-        gap: "12px", 
-        alignItems: "center", 
-        background: "rgba(30, 41, 59, 0.2)", 
-        padding: "12px 18px", 
-        borderRadius: "10px", 
-        border: "1px solid var(--border-color)" 
-      }}>
-        <div style={{ flex: "1 1 200px" }}>
-          <input
-            type="text"
-            placeholder="Search Ticket, Order, Customer, Issue..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ width: "100%", padding: "8px 12px", fontSize: "0.85rem" }}
-          />
+        {/* Ticket List Table */}
+        <div className="overflow-x-auto rounded-xl border border-slate-850 bg-slate-950/20">
+          <Table>
+            <TableHeader className="bg-slate-950/60">
+              <TableRow>
+                <TableHead className="py-3 px-4">Ticket ID</TableHead>
+                <TableHead className="py-3 px-4">Created</TableHead>
+                <TableHead className="py-3 px-4">Last Updated</TableHead>
+                <TableHead className="py-3 px-4">Order ID</TableHead>
+                <TableHead className="py-3 px-4">Issue</TableHead>
+                <TableHead className="py-3 px-4">Priority</TableHead>
+                <TableHead className="py-3 px-4">Age</TableHead>
+                <TableHead className="py-3 px-4">Owner</TableHead>
+                <TableHead className="py-3 px-4">Escalation</TableHead>
+                <TableHead className="py-3 px-4">SLA Status</TableHead>
+                <TableHead className="py-3 px-4">Impact</TableHead>
+                <TableHead className="py-3 px-4">Status</TableHead>
+                <TableHead className="py-3 px-4 text-center">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredTickets.length > 0 ? (
+                (showAllTickets ? filteredTickets : filteredTickets.slice(0, 10)).map((ticket) => {
+                  const escLevel = ticket.escalation || getEscalationLevel(ticket.orderId, ticket.breakdown?.delayDays || 0, ticket.breakdown?.value || 0, ticket.breakdown?.isVIP);
+                  const sla = getSLATimer(ticket);
+                  let slaBadgeVariant = "blue";
+                  if (sla.status === "met") slaBadgeVariant = "success";
+                  else if (sla.status === "breached") slaBadgeVariant = "destructive";
+                  else if (sla.status === "warning") slaBadgeVariant = "warning";
+
+                  // Business Impact Score Badge variant
+                  let riskVariant = "success";
+                  let riskLabel = "Low";
+                  const riskScore = ticket.aiScore || 45;
+                  if (riskScore >= 85) {
+                    riskVariant = "destructive";
+                    riskLabel = "Critical";
+                  } else if (riskScore >= 65) {
+                    riskVariant = "warning";
+                    riskLabel = "High";
+                  } else if (riskScore >= 40) {
+                    riskVariant = "blue";
+                    riskLabel = "Medium";
+                  }
+
+                  return (
+                    <TableRow key={ticket.id} className="hover:bg-slate-900/40 text-xs">
+                      <TableCell className="p-4 font-bold text-violet-400">{ticket.id}</TableCell>
+                      <TableCell className="p-4 text-slate-400">{ticket.created}</TableCell>
+                      <TableCell className="p-4 text-slate-400">{ticket.lastUpdated || ticket.created}</TableCell>
+                      <TableCell className="p-4 font-semibold text-slate-200">{ticket.orderId}</TableCell>
+                      <TableCell className="p-4 text-slate-300 max-w-[180px] truncate">{ticket.issue}</TableCell>
+                      <TableCell className="p-4">
+                        <Badge variant={getPriorityBadgeVariant(ticket.priority)} className="text-[9px] px-1.5 py-0 font-semibold uppercase tracking-wider">
+                          {ticket.priority}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-4 text-slate-400">{ticket.age || "1 Day"}</TableCell>
+                      <TableCell className="p-4 text-slate-300 font-medium">{ticket.owner}</TableCell>
+                      <TableCell className="p-4">
+                        <Badge variant={getEscalationBadgeVariant(escLevel)} className="text-[9px] px-1.5 py-0 font-medium">
+                          {escLevel}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <Badge variant={slaBadgeVariant} className="text-[9px] px-1.5 py-0 font-medium">
+                          {sla.text}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <Badge variant={riskVariant} className="text-[9px] px-1.5 py-0 font-bold uppercase tracking-wider">
+                          {riskLabel}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <Badge variant={getStatusBadgeVariant(ticket.status)} className="text-[9px] px-1.5 py-0 font-semibold">
+                          {ticket.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-4 text-center">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedTicketId(ticket.id);
+                            setShowAIBreakdown(false);
+                          }}
+                          className="h-7 text-[10px] gap-1 px-2.5 font-bold hover:bg-slate-800"
+                        >
+                          <Edit size={11} />
+                          Manage
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={13} className="text-center p-10 text-slate-500 text-xs">
+                    No tickets found matching the filter criteria.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
-        
-        <div>
-          <select 
-            value={statusFilter} 
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ padding: "8px 12px", fontSize: "0.85rem" }}
-          >
-            <option value="all">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Assigned">Assigned</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Escalated">Escalated</option>
-            <option value="Resolved">Resolved</option>
-            <option value="Closed">Closed</option>
-          </select>
-        </div>
 
-        <div>
-          <select 
-            value={priorityFilter} 
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            style={{ padding: "8px 12px", fontSize: "0.85rem" }}
-          >
-            <option value="all">All Priorities</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-
-        <div style={{ marginLeft: "auto", color: "var(--text-secondary)", fontSize: "0.8rem" }}>
-          Showing <strong>{Math.min(showAllTickets ? filteredTickets.length : 10, filteredTickets.length)}</strong> of <strong>{filteredTickets.length}</strong> tickets
-        </div>
-      </div>
-
-      {/* Ticket List Table */}
-      <div className="table-wrapper">
-        <table className="crm-table">
-          <thead>
-            <tr>
-              <th>Ticket ID</th>
-              <th>Created</th>
-              <th>Last Updated</th>
-              <th>Order ID</th>
-              <th>Issue</th>
-              <th>Priority</th>
-              <th>Age</th>
-              <th>Owner</th>
-              <th>Escalation</th>
-              <th>SLA Status</th>
-              <th>Business Impact</th>
-              <th>Status</th>
-              <th style={{ textAlign: "center" }}>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredTickets.length > 0 ? (
-              (showAllTickets ? filteredTickets : filteredTickets.slice(0, 10)).map((ticket) => {
-                const escLevel = ticket.escalation || getEscalationLevel(ticket.orderId, ticket.breakdown?.delayDays || 0, ticket.breakdown?.value || 0, ticket.breakdown?.isVIP);
-                const sla = getSLATimer(ticket);
-                let slaBadgeClass = "badge-blue";
-                if (sla.status === "met") slaBadgeClass = "badge-green";
-                else if (sla.status === "breached") slaBadgeClass = "badge-red";
-                else if (sla.status === "warning") slaBadgeClass = "badge-amber";
-
-                // Business Impact Score Badge style
-                let riskColor = "#10b981"; // Low
-                let riskBg = "rgba(16, 185, 129, 0.1)";
-                let riskLabel = "Low";
-                const riskScore = ticket.aiScore || 45;
-                if (riskScore >= 85) {
-                  riskColor = "#ef4444"; // Critical
-                  riskBg = "rgba(239, 68, 68, 0.1)";
-                  riskLabel = "Critical";
-                } else if (riskScore >= 65) {
-                  riskColor = "#f59e0b"; // High
-                  riskBg = "rgba(245, 158, 11, 0.1)";
-                  riskLabel = "High";
-                } else if (riskScore >= 40) {
-                  riskColor = "#3b82f6"; // Medium
-                  riskBg = "rgba(59, 130, 246, 0.1)";
-                  riskLabel = "Medium";
-                }
-
-                return (
-                  <tr key={ticket.id}>
-                    <td style={{ fontWeight: "bold", color: "#3b82f6" }}>{ticket.id}</td>
-                    <td>{ticket.created}</td>
-                    <td>{ticket.lastUpdated || ticket.created}</td>
-                    <td>{ticket.orderId}</td>
-                    <td>{ticket.issue}</td>
-                    <td>
-                      <span className={`badge ${getPriorityBadgeClass(ticket.priority)}`}>
-                        {ticket.priority}
-                      </span>
-                    </td>
-                    <td>{ticket.age || "1 Day"}</td>
-                    <td>{ticket.owner}</td>
-                    <td>
-                      <span className={`badge ${getEscalationBadgeClass(escLevel)}`}>
-                        {escLevel}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`badge ${slaBadgeClass}`}>
-                        {sla.text}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="badge" style={{ color: riskColor, background: riskBg, border: `1px solid ${riskColor}33`, fontWeight: "800" }}>
-                        {riskLabel}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`badge ${getStatusBadgeClass(ticket.status)}`}>
-                        {ticket.status}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: "center" }}>
-                      <button
-                        className="btn btn-small btn-secondary"
-                        onClick={() => {
-                          setSelectedTicketId(ticket.id);
-                          setShowAIBreakdown(false);
-                        }}
-                        style={{ padding: "5px 12px", display: "inline-flex", gap: "4px" }}
-                      >
-                        <Edit size={12} strokeWidth={2.5} />
-                        Manage
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan="13" style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
-                  No tickets found matching the filter criteria.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {filteredTickets.length > 10 && (
-        <button className="view-all-btn" onClick={() => setShowAllTickets(p => !p)}>
-          {showAllTickets ? (
-            <><span>▲</span> Show Top 10 Only</>
-          ) : (
-            <><span>▼</span> View All {filteredTickets.length} Tickets</>
-          )}
-        </button>
-      )}
+        {filteredTickets.length > 10 && (
+          <div className="flex justify-center mt-2">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setShowAllTickets(p => !p)}
+              className="text-xs text-slate-400 hover:text-slate-200"
+            >
+              {showAllTickets ? (
+                <>▲ Show Top 10 Only</>
+              ) : (
+                <>▼ View All {filteredTickets.length} Tickets</>
+              )}
+            </Button>
+          </div>
+        )}
+      </CardContent>
 
       {/* SIDE DRAWER FOR TICKET MANAGEMENT */}
       {selectedTicket && (
-        <div className="drawer-backdrop" onClick={() => setSelectedTicketId(null)}>
-          <div className="drawer-content" onClick={(e) => e.stopPropagation()}>
-            
+        <div 
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm transition-all flex justify-end"
+          onClick={() => setSelectedTicketId(null)}
+        >
+          <div 
+            className="w-full max-w-lg bg-slate-900 border-l border-slate-800 h-full overflow-y-auto shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-250"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Header */}
-            <div className="drawer-header">
+            <div className="p-6 border-b border-slate-800 flex items-center justify-between">
               <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: "800", color: "var(--text-primary)" }}>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-slate-100">
                     Ticket {selectedTicket.id}
                   </h3>
-                  <span className={`badge ${getStatusBadgeClass(selectedTicket.status)}`}>
+                  <Badge variant={getStatusBadgeVariant(selectedTicket.status)} className="text-[10px] px-2 py-0">
                     {selectedTicket.status}
-                  </span>
+                  </Badge>
                 </div>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.78rem", margin: "4px 0 0 0" }}>
-                  Associated Order: <strong style={{ color: "var(--text-primary)" }}>{selectedTicket.orderId}</strong>
+                <p className="text-xs text-slate-400 mt-1">
+                  Associated Order: <strong className="text-slate-200">{selectedTicket.orderId}</strong>
                 </p>
               </div>
-              <button className="modal-close" onClick={() => setSelectedTicketId(null)}>&times;</button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => setSelectedTicketId(null)}
+                className="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200"
+              >
+                <X size={16} />
+              </Button>
             </div>
 
             {/* Body */}
-            <div className="drawer-body">
+            <div className="p-6 flex-1 flex flex-col gap-5 overflow-y-auto">
               
               {/* Customer Details Summary */}
-              <div style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border-color)", borderRadius: "12px", padding: "16px", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
+              <div className="bg-slate-950/40 border border-slate-850 rounded-xl p-4 grid grid-cols-3 gap-4">
                 <div>
-                  <span style={{ color: "var(--text-secondary)", fontSize: "0.72rem", textTransform: "uppercase", fontWeight: "bold" }}>Customer</span>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.9rem", fontWeight: "600" }}>{selectedTicket.customer || "N/A"}</p>
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Customer</span>
+                  <p className="text-xs font-semibold text-slate-200 mt-0.5 truncate">{selectedTicket.customer || "N/A"}</p>
                 </div>
                 <div>
-                  <span style={{ color: "var(--text-secondary)", fontSize: "0.72rem", textTransform: "uppercase", fontWeight: "bold" }}>Created Date</span>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.9rem", fontWeight: "600" }}>{selectedTicket.created || "N/A"}</p>
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Created Date</span>
+                  <p className="text-xs font-semibold text-slate-200 mt-0.5">{selectedTicket.created || "N/A"}</p>
                 </div>
                 <div>
-                  <span style={{ color: "var(--text-secondary)", fontSize: "0.72rem", textTransform: "uppercase", fontWeight: "bold" }}>Last Updated</span>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.9rem", fontWeight: "600" }}>{selectedTicket.lastUpdated || selectedTicket.created || "N/A"}</p>
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Last Updated</span>
+                  <p className="text-xs font-semibold text-slate-200 mt-0.5">{selectedTicket.lastUpdated || selectedTicket.created || "N/A"}</p>
                 </div>
-                <div style={{ gridColumn: "span 3" }}>
-                  <span style={{ color: "var(--text-secondary)", fontSize: "0.72rem", textTransform: "uppercase", fontWeight: "bold" }}>Issue Description</span>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.9rem", fontWeight: "600", color: "#e2e8f0" }}>{selectedTicket.issue}</p>
+                <div className="col-span-3 border-t border-slate-900 pt-3 mt-1">
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Issue Description</span>
+                  <p className="text-xs font-semibold text-slate-350 mt-1 leading-normal">{selectedTicket.issue}</p>
                 </div>
               </div>
 
@@ -436,37 +449,35 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
                 const daysAgo = getDaysAgoText(selectedTicket.created);
                 const escLevel = selectedTicket.escalation || getEscalationLevel(selectedTicket.orderId, selectedTicket.breakdown?.delayDays || 0, selectedTicket.breakdown?.value || 0, selectedTicket.breakdown?.isVIP);
                 
-                let cardBg = "rgba(59, 130, 246, 0.08)";
-                let cardBorder = "1px solid rgba(59, 130, 246, 0.2)";
-                let cardColor = "var(--accent-blue)";
+                let slaBadgeVariant = "blue";
+                let containerClass = "bg-blue-500/5 border-blue-500/10 text-blue-400";
+                
                 if (sla.status === "breached") {
-                  cardBg = "rgba(239, 68, 68, 0.08)";
-                  cardBorder = "1px solid rgba(239, 68, 68, 0.25)";
-                  cardColor = "var(--accent-red)";
+                  slaBadgeVariant = "destructive";
+                  containerClass = "bg-rose-500/5 border-rose-500/10 text-rose-450";
                 } else if (sla.status === "warning") {
-                  cardBg = "rgba(245, 158, 11, 0.08)";
-                  cardBorder = "1px solid rgba(245, 158, 11, 0.25)";
-                  cardColor = "var(--accent-amber)";
+                  slaBadgeVariant = "warning";
+                  containerClass = "bg-amber-500/5 border-amber-500/10 text-amber-450";
                 } else if (sla.status === "met") {
-                  cardBg = "rgba(16, 185, 129, 0.08)";
-                  cardBorder = "1px solid rgba(16, 185, 129, 0.2)";
-                  cardColor = "var(--accent-green)";
+                  slaBadgeVariant = "success";
+                  containerClass = "bg-emerald-500/5 border-emerald-500/10 text-emerald-450";
                 }
 
                 return (
-                  <div style={{ margin: "15px 0" }}>
-                    <div style={{ background: cardBg, border: cardBorder, borderRadius: "12px", padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <div>
-                        <div style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.04em" }}>SLA Resolution Timer</div>
-                        <div style={{ fontSize: "1.05rem", fontWeight: "800", color: cardColor, marginTop: "4px" }}>
-                          {sla.text}
-                        </div>
+                  <div className={`border p-4 rounded-xl flex items-center justify-between gap-4 ${containerClass}`}>
+                    <div className="min-w-0">
+                      <div className="text-[9px] text-slate-400 uppercase font-bold tracking-wider">SLA Resolution Timer</div>
+                      <div className="text-sm font-extrabold mt-1 truncate">
+                        {sla.text}
                       </div>
-                      <div style={{ textAlign: "right" }}>
-                        <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Opened: {daysAgo}</span>
-                        <div style={{ fontSize: "0.8rem", fontWeight: "700", color: "#f1f5f9", marginTop: "4px" }}>
-                          Escalation: <span className={`badge ${getEscalationBadgeClass(escLevel)}`} style={{ fontSize: "0.65rem", padding: "2px 6px" }}>{escLevel}</span>
-                        </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] text-slate-400">Opened: {daysAgo}</span>
+                      <div className="text-[10px] text-slate-300 font-bold mt-1.5 flex items-center justify-end gap-1.5">
+                        Escalation: 
+                        <Badge variant={getEscalationBadgeVariant(escLevel)} className="text-[8px] px-1.5 py-0 font-medium">
+                          {escLevel}
+                        </Badge>
                       </div>
                     </div>
                   </div>
@@ -474,110 +485,97 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
               })()}
 
               {/* CUSTOMER LIFETIME VALUE AND BUSINESS IMPACT */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 
                 {/* CUSTOMER LIFETIME VALUE */}
-                <div className="ai-risk-card" style={{ margin: 0, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                <div className="border border-slate-850 bg-slate-950/40 rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm">
                   <div>
-                    <div className="ai-risk-header" style={{ marginBottom: "15px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <span style={{ fontSize: "1.1rem" }}>💎</span>
-                        <div>
-                          <h4 style={{ margin: 0, fontSize: "0.88rem", fontWeight: "bold", color: "var(--text-primary)" }}>Customer Lifetime Value</h4>
-                        </div>
-                      </div>
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-900 pb-2 mb-2">
+                      <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1">💎 Profile LTV</span>
                       {selectedTicket.breakdown?.isVIP && (
-                        <span className="badge badge-purple" style={{ padding: "4px 8px", fontSize: "0.7rem", fontWeight: "bold", border: "1px solid #c084fc33" }}>VIP Priority</span>
+                        <Badge variant="purple" className="text-[8px] px-1 py-0 font-bold uppercase">VIP</Badge>
                       )}
                     </div>
-                    <div style={{ fontSize: "1.8rem", fontWeight: "800", color: "var(--accent-green)", marginBottom: "12px", borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: "12px" }}>
+                    <div className="text-xl font-extrabold text-emerald-400 tracking-tight">
                       ₹2,40,000
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: "12px", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-                    <div style={{ flex: 1, background: "var(--bg-tertiary)", padding: "10px", borderRadius: "8px", border: "1px solid var(--border-color)" }}>
-                      <div style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px", fontWeight: "bold" }}>Total Orders</div>
-                      <strong style={{ color: "var(--text-primary)", fontSize: "1.1rem" }}>48</strong>
+                  <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-400">
+                    <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-850 text-center">
+                      <div className="text-[8px] uppercase tracking-wider text-slate-500 font-bold">Orders</div>
+                      <strong className="text-slate-200 text-xs mt-0.5 block">48</strong>
                     </div>
-                    <div style={{ flex: 1, background: "var(--bg-tertiary)", padding: "10px", borderRadius: "8px", border: "1px solid var(--border-color)" }}>
-                      <div style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px", fontWeight: "bold" }}>Customer Since</div>
-                      <strong style={{ color: "var(--text-primary)", fontSize: "1.1rem" }}>2023</strong>
+                    <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-850 text-center">
+                      <div className="text-[8px] uppercase tracking-wider text-slate-500 font-bold">Since</div>
+                      <strong className="text-slate-200 text-xs mt-0.5 block">2023</strong>
                     </div>
                   </div>
                 </div>
 
                 {/* BUSINESS IMPACT SCORE BREAKDOWN */}
-                <div className="ai-risk-card" style={{ margin: 0 }}>
-                <div className="ai-risk-header">
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ fontSize: "1.1rem" }}>⭐</span>
+                <div className="border border-slate-850 bg-slate-950/40 rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm">
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-900 pb-2 mb-1">
                     <div>
-                      <h4 style={{ margin: 0, fontSize: "0.88rem", fontWeight: "bold", color: "var(--text-primary)" }}>Business Impact Score</h4>
-                      <p style={{ margin: "2px 0 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", lineHeight: "1.3" }}>
-                        Weighted score based on Revenue value, Customer importance, Delay severity, and Escalation risk.
-                        <br/>
-                        <span style={{ fontSize: "0.68rem", color: "var(--accent-purple)", fontWeight: "600" }}>
-                          Formula: Delay Days (up to 30) + Value (up to 45) + VIP (15) + Complaints (10)
-                        </span>
+                      <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1">⭐ Impact Score</span>
+                      <p className="text-[8px] text-slate-500 leading-normal mt-0.5">
+                        Formula: Delay + Value + VIP + Complaints
                       </p>
                     </div>
+                    <div className="text-right shrink-0 bg-slate-900 border border-slate-850 rounded-lg p-1.5 px-2 text-center min-w-[50px]">
+                      <div className="text-[8px] text-slate-500 uppercase tracking-wider">Score</div>
+                      <strong className="text-violet-400 text-xs mt-0.5 block">{selectedTicket.aiScore}/100</strong>
+                    </div>
                   </div>
-                  <div className="ai-risk-score-badge" style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4px 8px", height: "auto" }}>
-                    <span style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-secondary)", fontWeight: "normal" }}>Level</span>
-                    <strong style={{ fontSize: "1.05rem" }}>{selectedTicket.priority}</strong>
-                    <span style={{ fontSize: "0.7rem", color: "#a78bfa", marginTop: "2px" }}>{selectedTicket.aiScore}/100</span>
+
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                    <span>
+                      Priority: <Badge variant={getPriorityBadgeVariant(selectedTicket.priority)} className="text-[8px] px-1 py-0 font-bold uppercase ml-1">{selectedTicket.priority}</Badge>
+                    </span>
+                    <Button 
+                      variant="ghost" 
+                      onClick={() => setShowAIBreakdown(!showAIBreakdown)}
+                      className="h-6 text-[9px] text-violet-400 hover:text-violet-300 hover:bg-violet-950/20 px-1.5"
+                    >
+                      {showAIBreakdown ? "Hide Details" : "Breakdown ▼"}
+                    </Button>
                   </div>
                 </div>
+              </div>
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "12px" }}>
-                  <span style={{ fontSize: "0.8rem", color: "#cbd5e1" }}>
-                    Impact Level: <strong className={`badge ${getPriorityBadgeClass(selectedTicket.priority)}`} style={{ textTransform: "uppercase", fontSize: "0.7rem", marginLeft: "6px" }}>{selectedTicket.priority}</strong>
-                  </span>
-                  <button 
-                    onClick={() => setShowAIBreakdown(!showAIBreakdown)}
-                    className="btn btn-small btn-secondary"
-                    style={{ padding: "4px 8px", fontSize: "0.72rem", display: "inline-flex", gap: "3px" }}
-                  >
-                    {showAIBreakdown ? "Hide Breakdown ▲" : "Show Breakdown ▼"}
-                  </button>
-                </div>
-
-                {/* Mathematical breakdown */}
-                {showAIBreakdown && (
-                  <div className="ai-breakdown-details">
-                    <div className="ai-breakdown-row">
-                      <span>Delay Severity ({selectedTicket.breakdown?.delayDays || 0} days):</span>
-                      <strong style={{ color: "#cbd5e1" }}>+{Math.min(30, (selectedTicket.breakdown?.delayDays || 0) * 3)} pts</strong>
-                    </div>
-                    <div className="ai-breakdown-row">
-                      <span>Revenue Value (₹{(selectedTicket.breakdown?.value || 0).toLocaleString()}):</span>
-                      <strong style={{ color: "#cbd5e1" }}>+{Math.min(45, Math.floor((selectedTicket.breakdown?.value || 0) / 2000))} pts</strong>
-                    </div>
-                    <div className="ai-breakdown-row">
-                      <span>Customer Importance ({selectedTicket.breakdown?.isVIP ? "VIP" : "Regular"}):</span>
-                      <strong style={{ color: "#cbd5e1" }}>+{selectedTicket.breakdown?.isVIP ? 15 : 5} pts</strong>
-                    </div>
-                    <div className="ai-breakdown-row">
-                      <span>Escalation Risk ({selectedTicket.breakdown?.prevComplaints || 0} complaints):</span>
-                      <strong style={{ color: "#cbd5e1" }}>+{Math.min(10, (selectedTicket.breakdown?.prevComplaints || 0) * 5)} pts</strong>
-                    </div>
-                    <div className="ai-breakdown-row" style={{ borderTop: "1px dashed rgba(255,255,255,0.1)", paddingTop: "8px", marginTop: "4px", fontWeight: "bold", color: "#c084fc" }}>
-                      <span>Total Business Impact:</span>
-                      <span>{selectedTicket.aiScore} / 100</span>
-                    </div>
+              {/* Mathematical breakdown */}
+              {showAIBreakdown && (
+                <div className="bg-slate-950/60 border border-slate-850 rounded-xl p-3.5 flex flex-col gap-2 text-[10px] text-slate-450 font-medium">
+                  <div className="flex justify-between items-center">
+                    <span>Delay Severity ({selectedTicket.breakdown?.delayDays || 0} days):</span>
+                    <span className="text-slate-300">+{Math.min(30, (selectedTicket.breakdown?.delayDays || 0) * 3)} pts</span>
                   </div>
-                )}
-              </div>
-              </div>
+                  <div className="flex justify-between items-center">
+                    <span>Revenue Value (₹{(selectedTicket.breakdown?.value || 0).toLocaleString()}):</span>
+                    <span className="text-slate-300">+{Math.min(45, Math.floor((selectedTicket.breakdown?.value || 0) / 2000))} pts</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Customer Importance ({selectedTicket.breakdown?.isVIP ? "VIP" : "Regular"}):</span>
+                    <span className="text-slate-300">+{selectedTicket.breakdown?.isVIP ? 15 : 5} pts</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Escalation Risk ({selectedTicket.breakdown?.prevComplaints || 0} complaints):</span>
+                    <span className="text-slate-300">+{Math.min(10, (selectedTicket.breakdown?.prevComplaints || 0) * 5)} pts</span>
+                  </div>
+                  <div className="flex justify-between items-center border-t border-slate-850 pt-2 mt-1 font-bold text-violet-400 text-xs">
+                    <span>Total Business Impact:</span>
+                    <span>{selectedTicket.aiScore} / 100</span>
+                  </div>
+                </div>
+              )}
 
               {/* Assignment & Status Controls */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
-                <div>
-                  <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: "bold", textTransform: "uppercase", marginBottom: "6px" }}>Assigned Owner</label>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Assigned Owner</label>
                   <select
                     value={selectedTicket.owner}
                     onChange={(e) => handleUpdateField("owner", e.target.value)}
-                    style={{ width: "100%", padding: "10px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", borderRadius: "8px", color: "var(--text-primary)" }}
+                    className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
                   >
                     <option value="Operations Team">Operations Team</option>
                     <option value="Ravi">Ravi</option>
@@ -589,12 +587,12 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
                   </select>
                 </div>
 
-                <div>
-                  <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: "bold", textTransform: "uppercase", marginBottom: "6px" }}>Ticket Status</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ticket Status</label>
                   <select
                     value={selectedTicket.status}
                     onChange={(e) => handleUpdateField("status", e.target.value)}
-                    style={{ width: "100%", padding: "10px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", borderRadius: "8px", color: "var(--text-primary)" }}
+                    className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
                   >
                     <option value="Open">Open</option>
                     <option value="Assigned">Assigned</option>
@@ -607,69 +605,70 @@ export default function TicketManagement({ tickets = [], onUpdateTicket, preFilt
               </div>
 
               {/* Communications Notes History Timeline */}
-              <div>
-                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.85rem", fontWeight: "bold", textTransform: "uppercase", color: "var(--text-secondary)", letterSpacing: "0.02em" }}>
+              <div className="flex flex-col gap-3">
+                <h4 className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
                   📋 Resolution Activity Log
                 </h4>
                 
                 {selectedTicket.notes && selectedTicket.notes.length > 0 ? (
-                  <div className="timeline">
+                  <div className="flex flex-col gap-3 border-l border-slate-800 pl-4 ml-1.5 py-1">
                     {selectedTicket.notes.map((note, idx) => {
-                      // Custom classes based on note keywords
-                      let itemClass = "";
-                      if (note.text.toLowerCase().includes("escalated")) itemClass = "escalated";
-                      else if (note.text.toLowerCase().includes("resolved") || note.text.toLowerCase().includes("coupon")) itemClass = "resolved";
-                      else if (note.text.toLowerCase().includes("closed")) itemClass = "closed";
-
+                      const isEsc = note.text.toLowerCase().includes("escalated");
+                      const isRes = note.text.toLowerCase().includes("resolved") || note.text.toLowerCase().includes("coupon");
+                      
                       return (
-                        <div key={idx} className={`timeline-item ${itemClass}`}>
-                          <div className="timeline-meta">{note.date}</div>
-                          <div className="timeline-content">{note.text}</div>
+                        <div key={idx} className="relative flex flex-col gap-1">
+                          <span className={`absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full border-2 bg-slate-900 ${
+                            isEsc ? "border-rose-500" : isRes ? "border-emerald-500" : "border-slate-700"
+                          }`} />
+                          <div className="text-[9px] text-slate-500 font-bold">{note.date}</div>
+                          <div className="text-xs text-slate-300 leading-normal">{note.text}</div>
                         </div>
                       );
                     })}
                   </div>
                 ) : (
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.8rem", fontStyle: "italic", margin: "5px 0" }}>
+                  <p className="text-xs text-slate-500 italic pl-1">
                     No notes recorded yet for this ticket.
                   </p>
                 )}
               </div>
 
               {/* Add Note Form */}
-              <form onSubmit={handleAddNote} style={{ display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid var(--border-color)", paddingTop: "15px" }}>
-                <label style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: "bold", textTransform: "uppercase" }}>
+              <form onSubmit={handleAddNote} className="flex flex-col gap-2 border-t border-slate-800/80 pt-4 mt-1">
+                <label className="text-[10px] text-slate-450 uppercase font-bold tracking-wider">
                   Add Action Entry / Note
                 </label>
-                <textarea
-                  placeholder="Record call summary, email updates, coupons sent, or escalation logs... (Type 'escalated', 'resolved', or 'closed' to auto-update ticket status)"
+                <Textarea
+                  placeholder="Record call summary, email updates, coupons sent... (Type 'escalated', 'resolved', or 'closed' to auto-update status)"
                   value={newNoteText}
                   onChange={(e) => setNewNoteText(e.target.value)}
-                  style={{ fontSize: "0.85rem", padding: "10px", minHeight: "70px", backgroundColor: "var(--bg-primary)" }}
+                  className="text-xs min-h-[70px]"
                   required
                 />
-                <button type="submit" className="btn btn-small" style={{ alignSelf: "flex-end", padding: "8px 16px" }}>
-                  <Plus size={12} strokeWidth={2} />
+                <Button type="submit" size="sm" className="align-self-end mt-1 font-bold text-xs gap-1 py-1.5">
+                  <Plus size={13} />
                   Add Entry
-                </button>
+                </Button>
               </form>
 
             </div>
 
             {/* Footer */}
-            <div className="drawer-footer">
-              <button 
-                className="btn btn-secondary" 
+            <div className="p-4 border-t border-slate-800 flex justify-end bg-slate-950/20">
+              <Button 
+                variant="secondary" 
+                size="sm"
                 onClick={() => setSelectedTicketId(null)}
-                style={{ padding: "8px 16px" }}
+                className="text-xs font-semibold px-4 h-8"
               >
                 Close Drawer
-              </button>
+              </Button>
             </div>
 
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

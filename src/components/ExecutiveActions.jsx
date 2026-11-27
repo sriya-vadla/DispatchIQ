@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { PhoneCall, AlertTriangle, UserPlus, Mail, CheckCircle, Check, ChevronLeft, Users } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Card, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
 
 export default function ExecutiveActions({ onActionTrigger, loggedInUser }) {
   // Load completed actions from localStorage
@@ -75,10 +79,8 @@ export default function ExecutiveActions({ onActionTrigger, loggedInUser }) {
       subtitle: "Revenue at Risk: ₹90,000",
       description: "ORD1270 & ORD1273 delayed. Spoke to cargo? Call client directly.",
       badge: "₹90k Risk",
-      badgeClass: "badge-red",
-      icon: (
-        <PhoneCall size={18} strokeWidth={2.5} />
-      )
+      badgeVariant: "destructive",
+      icon: <PhoneCall size={18} className="text-slate-400" />
     },
     {
       id: "escalate-delhivery",
@@ -86,10 +88,8 @@ export default function ExecutiveActions({ onActionTrigger, loggedInUser }) {
       subtitle: "7 Active Breaches",
       description: "Delhivery logistics cluster has 7 active delays. Route official warning ticket.",
       badge: "7 Breaches",
-      badgeClass: "badge-amber",
-      icon: (
-        <AlertTriangle size={18} strokeWidth={2.5} />
-      )
+      badgeVariant: "warning",
+      icon: <AlertTriangle size={18} className="text-slate-400" />
     },
     {
       id: "assign-rahul",
@@ -97,10 +97,8 @@ export default function ExecutiveActions({ onActionTrigger, loggedInUser }) {
       subtitle: "West Dispatcher Overload (34%)",
       description: "West region delay density is critical. Assign Rahul to west region dispatcher team.",
       badge: "Dispatch Load",
-      badgeClass: "badge-purple",
-      icon: (
-        <UserPlus size={18} strokeWidth={2.5} />
-      )
+      badgeVariant: "purple",
+      icon: <UserPlus size={18} className="text-slate-400" />
     },
     {
       id: "issue-coupon",
@@ -108,125 +106,113 @@ export default function ExecutiveActions({ onActionTrigger, loggedInUser }) {
       subtitle: "Goodwill Compensation",
       description: "Protect customer relationship by pre-approving goodwill coupons for delayed orders.",
       badge: "SLA Protection",
-      badgeClass: "badge-blue",
-      icon: (
-        <Mail size={18} strokeWidth={2.5} />
-      )
+      badgeVariant: "secondary",
+      icon: <Mail size={18} className="text-slate-400" />
     }
   ];
 
   return (
-    <div style={{ padding: "0 0 20px 0" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+    <div className="pb-5">
+      <div className="flex flex-col gap-3">
         {actionItems.map(action => (
-          <div 
+          <Card 
             key={action.id} 
-            className="panel action-card-hover" 
-            style={{ 
-              padding: "16px 20px", 
-              cursor: "pointer", 
-              borderLeft: completed[action.id] ? "3px solid var(--accent-green)" : "3px solid transparent",
-              opacity: completed[action.id] ? 0.6 : 1,
-              transition: "all 0.2s"
-            }}
+            className={`border-slate-800 bg-slate-900/50 hover:border-violet-500/30 transition-all cursor-pointer ${
+              completed[action.id] ? "opacity-60 border-l-2 border-l-emerald-500" : "border-l-2 border-l-transparent"
+            }`}
             onClick={() => handleActionClick(action.id)}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div style={{ color: "var(--text-secondary)" }}>
-                  {action.icon}
+            <CardContent className="p-4 flex flex-col gap-3">
+              <div className="flex justify-between items-start gap-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="text-slate-400">
+                    {action.icon}
+                  </div>
+                  <h4 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                    {action.title}
+                    {completed[action.id] && <CheckCircle size={14} className="text-emerald-500" />}
+                  </h4>
                 </div>
-                <h4 style={{ margin: 0, fontSize: "0.95rem", color: completed[action.id] ? "var(--text-secondary)" : "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
-                  {action.title}
-                  {completed[action.id] && <CheckCircle size={14} color="var(--accent-green)" strokeWidth={2.5} />}
-                </h4>
+                <Badge variant={action.badgeVariant} className="text-[9px] font-medium py-0 px-1.5">
+                  {action.badge}
+                </Badge>
               </div>
-              <span className={`badge ${action.badgeClass}`}>{action.badge}</span>
-            </div>
-            
-            <p style={{ margin: "0 0 6px 0", fontSize: "0.82rem", fontWeight: "600", color: "var(--text-secondary)" }}>
-              {action.subtitle}
-            </p>
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.82rem", color: "#94a3b8", lineHeight: "1.5" }}>
-              {action.description}
-            </p>
-            
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <button 
-                className="btn btn-secondary btn-small"
-                onClick={(e) => toggleComplete(action.id, e)}
-                style={{
-                  display: "flex", alignItems: "center", gap: "6px",
-                  borderColor: completed[action.id] ? "var(--accent-green)" : "var(--border-color)",
-                  color: completed[action.id] ? "var(--accent-green)" : "var(--text-secondary)"
-                }}
-              >
-                {completed[action.id] ? (
-                  <><Check size={14} strokeWidth={3} /> Completed</>
-                ) : (
-                  "Mark as Done"
-                )}
-              </button>
               
-              <div style={{ color: "var(--accent-blue)", fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "4px", fontWeight: "600" }}>
-                Take Action <ChevronLeft size={14} strokeWidth={2.5} style={{ transform: "rotate(180deg)" }} />
+              <div>
+                <p className="text-[10px] font-bold text-slate-400">
+                  {action.subtitle}
+                </p>
+                <p className="text-[10px] text-slate-500 leading-relaxed mt-1">
+                  {action.description}
+                </p>
               </div>
-            </div>
-          </div>
+              
+              <div className="flex justify-between items-center mt-1">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => toggleComplete(action.id, e)}
+                  className={`h-7 text-[10px] px-2.5 flex items-center gap-1.5 font-bold ${
+                    completed[action.id] 
+                      ? "border-emerald-500/30 text-emerald-500 hover:text-emerald-400 bg-emerald-950/10 hover:bg-emerald-950/20" 
+                      : "border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                  }`}
+                >
+                  {completed[action.id] ? (
+                    <><Check size={12} strokeWidth={3} /> Completed</>
+                  ) : (
+                    "Mark as Done"
+                  )}
+                </Button>
+                
+                <div className="text-violet-400 text-[10px] flex items-center gap-1 font-bold hover:text-violet-300">
+                  Take Action <ChevronLeft size={12} className="rotate-180" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
-      {showAssignModal && (
-        <div className="modal-overlay" onClick={() => setShowAssignModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--accent-purple)", margin: 0 }}>
-                <Users size={18} strokeWidth={2.5} color="var(--accent-purple)" />
-                Workload Balance Assignment
-              </h3>
-              <button className="modal-close" onClick={() => setShowAssignModal(false)}>&times;</button>
+      {/* Workload Balance Dialog */}
+      <Dialog open={showAssignModal} onOpenChange={setShowAssignModal}>
+        <DialogContent className="max-w-[500px] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-100">
+              <Users size={18} className="text-purple-400" />
+              <span>Workload Balance Assignment</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-400">
+              Reassign active personnel to load-balance critical logistics zones.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-6 flex flex-col gap-4">
+            <p className="text-xs text-slate-300 leading-relaxed">
+              You are assigning <strong className="text-slate-100 font-semibold">Rahul Sharma (Sales Executive)</strong> to the <strong className="text-slate-100 font-semibold">West Region dispatcher team</strong>.
+            </p>
+            <div className="bg-purple-950/25 border border-purple-900/30 rounded-xl p-4 text-[10px] text-purple-300 leading-relaxed">
+              <strong className="text-purple-200">Density Insight:</strong> West region represents <strong className="text-purple-200">34%</strong> of all active actionable delays. Moving Rahul to dispatch logistics operations will rebalance workload levels by 15%.
             </div>
-            <div className="modal-body" style={{ padding: "20px" }}>
-              <p style={{ margin: "0 0 15px 0", fontSize: "0.92rem", lineHeight: "1.6" }}>
-                You are assigning <strong>Rahul Sharma (Sales Executive)</strong> to the <strong>West Region dispatcher team</strong>.
-              </p>
-              <div style={{ backgroundColor: "rgba(139, 92, 246, 0.08)", border: "1px solid rgba(139, 92, 246, 0.2)", borderRadius: "10px", padding: "12px", fontSize: "0.82rem", color: "#d8b4fe", marginBottom: "15px" }}>
-                <strong>Density Insight:</strong> West region represents <strong>34%</strong> of all active actionable delays. Moving Rahul to dispatch logistics operations will rebalance workload levels by 15%.
-              </div>
-              <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                This operation will log a record in operations planning and mark this action as completed.
-              </p>
-            </div>
-            <div className="modal-footer" style={{ padding: "12px 20px" }}>
-              <button className="btn btn-secondary btn-small" onClick={() => setShowAssignModal(false)}>Cancel</button>
-              <button className="btn btn-small" style={{ backgroundColor: "var(--accent-purple)" }} onClick={handleConfirmAssignment}>Confirm Assignment</button>
-            </div>
+            <p className="text-[10px] text-slate-500 leading-tight">
+              This operation will log a record in operations planning and mark this action as completed.
+            </p>
           </div>
-        </div>
-      )}
+
+          <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end gap-3">
+            <Button variant="secondary" size="sm" onClick={() => setShowAssignModal(false)}>Cancel</Button>
+            <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold" onClick={handleConfirmAssignment}>Confirm Assignment</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Premium Toast Notification */}
       {toastMessage && (
-        <div style={{
-          position: "fixed",
-          bottom: "30px",
-          right: "30px",
-          backgroundColor: "#1e1b4b",
-          border: "1px solid var(--accent-purple)",
-          color: "var(--text-primary)",
-          padding: "16px 20px",
-          borderRadius: "12px",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
-          zIndex: 9999,
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          animation: "slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)"
-        }}>
-          <div style={{ width: "24px", height: "24px", borderRadius: "50%", backgroundColor: "rgba(169, 85, 247, 0.2)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent-purple)" }}>
-            <Check size={14} strokeWidth={3} />
+        <div className="fixed bottom-8 right-8 bg-slate-950 border border-purple-500/30 text-slate-200 py-3.5 px-5 rounded-xl shadow-2xl z-[9999] flex items-center gap-3 animate-in slide-in-from-bottom duration-350">
+          <div className="w-6 h-6 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+            <Check size={12} strokeWidth={3} />
           </div>
-          <span style={{ fontSize: "0.88rem", fontWeight: "600" }}>{toastMessage}</span>
+          <span className="text-xs font-semibold">{toastMessage}</span>
         </div>
       )}
 

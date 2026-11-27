@@ -18,6 +18,14 @@ import WorkflowAutomation from "../components/WorkflowAutomation";
 import EnterpriseCommandCenter from "../components/EnterpriseCommandCenter";
 import { isActionableDelay, getDelayDays, isActive, getIssueCategory, getEscalationLevel, subtractDays, calculateCustomerHealth, parseCSVDate, refDate } from "../utils/delayHelpers";
 
+// Shadcn UI components
+import { Button } from "../components/ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
+import { Input } from "../components/ui/input";
+import { Badge } from "../components/ui/badge";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../components/ui/dialog";
+
 export default function Dashboard({ onLogout }) {
   // Retrieve logged-in user profile from localStorage dynamically
   const loggedInUser = (() => {
@@ -1265,247 +1273,314 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
   };
 
   return (
-    <div className="app-container">
+    <div
+      className="app-container"
+      onMouseOver={(event) => {
+        // Apply one consistent tooltip style to buttons throughout the app.
+        // Prefer an explicit accessible label/title; fall back to visible button text.
+        const button = event.target.closest?.("button");
+        if (!button || !event.currentTarget.contains(button)) return;
+
+        const label = (
+          button.getAttribute("aria-label") ||
+          button.getAttribute("title") ||
+          button.getAttribute("data-tooltip") ||
+          button.innerText ||
+          button.textContent ||
+          ""
+        ).replace(/\s+/g, " ").trim();
+
+        if (label && !button.hasAttribute("data-tooltip")) {
+          button.setAttribute("data-tooltip", label);
+        }
+        // Remove native title only after copying it into our custom tooltip,
+        // so users don't see two tooltips at once.
+        if (button.hasAttribute("data-tooltip") && button.hasAttribute("title")) {
+          button.removeAttribute("title");
+        }
+      }}
+    >
+      <style>{`
+        .app-container button[data-tooltip] {
+          position: relative;
+        }
+        .app-container button[data-tooltip]::after {
+          content: attr(data-tooltip);
+          position: absolute;
+          left: 50%;
+          top: calc(100% + 6px);
+          transform: translateX(-50%);
+          width: max-content;
+          max-width: 260px;
+          padding: 7px 10px;
+          background: #111;
+          color: #fff;
+          border: 1px solid #d6d6d6;
+          border-radius: 2px;
+          font: 400 13px/1.4 Arial, sans-serif;
+          white-space: normal;
+          text-align: center;
+          z-index: 999999;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+        .app-container button[data-tooltip]:hover::after,
+        .app-container button[data-tooltip]:focus-visible::after {
+          opacity: 1;
+          visibility: visible;
+        }
+        /* Sidebar tooltips open beside the sidebar; all other buttons keep the same style. */
+        .sidebar-nav button[data-tooltip]::after {
+          left: calc(100% + 10px);
+          top: 50%;
+          transform: translateY(-50%);
+        }
+      `}</style>
       {/* LEFT SIDEBAR NAVIGATION */}
-      <aside className="sidebar-nav">
+      <aside className="sidebar-nav no-print">
         <div className="sidebar-header">
           <div className="sidebar-brand">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#3b82f6" }}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
               <rect width="20" height="14" x="2" y="3" rx="2" />
               <line x1="8" y1="21" x2="16" y2="21" />
               <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
             <span>DispatchIQ</span>
           </div>
-          <span className="sidebar-tagline">Mitigation & Operations</span>
-          
-          <nav className="sidebar-menu" style={{ overflowY: "auto", maxHeight: "calc(100vh - 200px)", marginTop: "48px" }}>
-            
-            {/* Command Center (CEO Only) */}
-            {loggedInUser?.role === "CEO" && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "enterprise_command_center" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("enterprise_command_center");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><Building size={16} style={{marginRight: '6px'}} />Enterprise Command Center</span>
-              </button>
-            )}
-
-            {/* Executive Dashboard Section */}
-            {hasAccess("dashboard") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "dashboard" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("dashboard");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><BarChart3 size={16} style={{marginRight: '6px'}} />Executive Dashboard</span>
-              </button>
-            )}
-
-            {/* Ticket Management (Support Agent) */}
-            {hasAccess("ticketManagement") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "ticketManagement" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("ticketManagement");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><Ticket size={16} style={{marginRight: '6px'}} />Ticket Management</span>
-              </button>
-            )}
-
-            {/* Outreach Desk (Support Agent) */}
-            {hasAccess("outreachDesk") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "outreachDesk" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("outreachDesk");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><PhoneCall size={16} style={{marginRight: '6px'}} />Outreach Desk</span>
-              </button>
-            )}
-
-            {/* CRM Operations */}
-            {hasAccess("crm") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "crm" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("crm");
-                  setCrmSubTab("all");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", justifyContent: "space-between", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><Target size={16} style={{marginRight: '6px'}} />CRM Operations</span>
-                <span className="sidebar-badge" style={{ backgroundColor: "#ef4444", color: "#fff", fontWeight: "700" }}>{predictedRevenueImpact}</span>
-              </button>
-            )}
-
-            {/* Customer Experience Analytics Section */}
-            {hasAccess("customerExperience") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "customerExperience" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("customerExperience");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><MessageSquare size={16} style={{marginRight: '6px'}} />Customer Experience</span>
-              </button>
-            )}
-
-            {/* Customer Retention Center */}
-            {hasAccess("retention") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "retention" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("retention");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text"><Trophy size={16} style={{marginRight: '6px'}} />Retention Center</span>
-              </button>
-            )}
-
-            {/* Logistics Analytics */}
-            {hasAccess("logistics") && (
-              <button
-                className={`sidebar-sub-link ${activeTab === "logistics" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveTab("logistics");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                style={{
-                  paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                }}
-              >
-                <span className="sidebar-link-text" style={{ whiteSpace: "nowrap" }}>
-                  <Truck size={16} style={{marginRight: '6px'}} />Logistics Analytics
-                  {(loggedInUser?.role === "Manager" || loggedInUser?.role === "Customer Success Manager" || loggedInUser?.role === "Operations Lead" || loggedInUser?.role === "Business Analyst") && " 🔒 Read Only"}
-                </span>
-              </button>
-            )}
-
-            {/* System Settings Section (Admin Only) */}
-            {(loggedInUser?.role === "Admin" || loggedInUser?.role === "Operations Director") && (
-              <>
-                <button
-                  className={`sidebar-sub-link ${activeTab === "import" ? "active" : ""}`}
-                  onClick={() => {
-                    setActiveTab("import");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  style={{
-                    paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                  }}
-                >
-                  <span className="sidebar-link-text"><UploadCloud size={16} style={{marginRight: '6px'}} />Data Import</span>
-                </button>
-
-                <button
-                  className={`sidebar-sub-link ${activeTab === "automation" ? "active" : ""}`}
-                  onClick={() => {
-                    setActiveTab("automation");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  style={{
-                    paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                  }}
-                >
-                  <span className="sidebar-link-text"><Zap size={16} style={{marginRight: '6px'}} />Workflow Automation</span>
-                </button>
-
-                <button
-                  className={`sidebar-sub-link ${activeTab === "admin" ? "active" : ""}`}
-                  onClick={() => {
-                    setActiveTab("admin");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  style={{
-                    paddingLeft: "12px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "bold", width: "100%", textAlign: "left"
-                  }}
-                >
-                  <span className="sidebar-link-text"><Shield size={16} style={{marginRight: '6px'}} />Administration</span>
-                </button>
-              </>
-            )}
-          </nav>
+          <div className="sidebar-tagline">OPERATIONS PORTAL</div>
         </div>
-
-        <div className="sidebar-footer">
-          <div className="sidebar-user" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="sidebar-avatar">{getInitials(loggedInUser.name)}</div>
-              <div className="sidebar-user-info">
-                <span className="sidebar-user-name">{loggedInUser.name}</span>
-                <span className="sidebar-user-role">{getDisplayRole(loggedInUser.role)}</span>
-              </div>
-            </div>
+        
+        <div className="sidebar-menu">
+          {/* Command Center (CEO Only) */}
+          {loggedInUser?.role === "CEO" && (
             <button
-              onClick={onLogout}
-              className="btn-logout-sidebar"
-              title="Logout from system"
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--text-secondary)",
-                cursor: "pointer",
-                padding: "8px",
-                borderRadius: "8px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                transition: "all 0.2s"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "var(--accent-red)";
-                e.currentTarget.style.backgroundColor = "rgba(239, 68, 68, 0.08)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "var(--text-secondary)";
-                e.currentTarget.style.backgroundColor = "transparent";
+              className={`sidebar-link ${activeTab === "enterprise_command_center" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("enterprise_command_center");
+                window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <div className="sidebar-link-content">
+                <Building size={16} />
+                <span className="sidebar-link-text">Command Center</span>
+              </div>
             </button>
-          </div>
+          )}
+
+          {/* Executive Dashboard Section */}
+          
+          {/* Executive Dashboard Section */}
+          {hasAccess("dashboard") && (
+           <button
+  className={`sidebar-link ${activeTab === "dashboard" ? "active" : ""}`}
+  aria-label="Executive Dashboard"
+  onClick={() => {
+    setActiveTab("dashboard");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }}
+>
+  <div className="sidebar-link-content">
+    <BarChart3 size={16} />
+    <span className="sidebar-link-text">Executive Dashboard</span>
+  </div>
+</button>
+          )}
+
+          {/* Ticket Management */}
+          {hasAccess("ticketManagement") && (
+            <button
+              className={`sidebar-link ${activeTab === "ticketManagement" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("ticketManagement");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <Ticket size={16} />
+                <span className="sidebar-link-text">Ticket Management</span>
+              </div>
+            </button>
+          )}
+
+          {/* Outreach Desk */}
+          {hasAccess("outreachDesk") && (
+            <button
+              className={`sidebar-link ${activeTab === "outreachDesk" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("outreachDesk");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <PhoneCall size={16} />
+                <span className="sidebar-link-text">Outreach Desk</span>
+              </div>
+            </button>
+          )}
+
+          {/* CRM Operations */}
+          {hasAccess("crm") && (
+            <button
+              className={`sidebar-link ${activeTab === "crm" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("crm");
+                setCrmSubTab("all");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <Target size={16} />
+                <span className="sidebar-link-text">CRM Operations</span>
+              </div>
+              <span className="sidebar-badge">{predictedRevenueImpact}</span>
+            </button>
+          )}
+
+          {/* Customer Experience */}
+          {hasAccess("customerExperience") && (
+            <button
+              className={`sidebar-link ${activeTab === "customerExperience" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("customerExperience");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <MessageSquare size={16} />
+                <span className="sidebar-link-text">Customer Experience</span>
+              </div>
+            </button>
+          )}
+
+          {/* Customer Retention Center */}
+          {hasAccess("retention") && (
+            <button
+              className={`sidebar-link ${activeTab === "retention" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("retention");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <Trophy size={16} />
+                <span className="sidebar-link-text">Retention Center</span>
+              </div>
+            </button>
+          )}
+
+          {/* Logistics Analytics */}
+          {hasAccess("logistics") && (
+            <button
+              className={`sidebar-link ${activeTab === "logistics" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("logistics");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <div className="sidebar-link-content">
+                <Truck size={16} />
+                <span className="sidebar-link-text truncate">
+                  Logistics Analytics
+                  {(loggedInUser?.role === "Manager" || loggedInUser?.role === "Customer Success Manager" || loggedInUser?.role === "Operations Lead" || loggedInUser?.role === "Business Analyst") && " 🔒"}
+                </span>
+              </div>
+            </button>
+          )}
+
+          {/* System Settings Section (Admin Only) */}
+          {(loggedInUser?.role === "Admin" || loggedInUser?.role === "Operations Director") && (
+            <>
+              <div style={{ pt: "16px", pb: "4px", px: "12px", fontSize: "10px", fontWeight: "600", color: "#556488", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "15px" }}>System Settings</div>
+              <button
+                className={`sidebar-link ${activeTab === "import" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("import");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                <div className="sidebar-link-content">
+                  <UploadCloud size={16} />
+                  <span className="sidebar-link-text">Data Import</span>
+                </div>
+              </button>
+
+              <button
+                className={`sidebar-link ${activeTab === "automation" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("automation");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                <div className="sidebar-link-content">
+                  <Zap size={16} />
+                  <span className="sidebar-link-text">Workflow Automation</span>
+                </div>
+              </button>
+
+              <button
+                className={`sidebar-link ${activeTab === "admin" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("admin");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                <div className="sidebar-link-content">
+                  <Shield size={16} />
+                  <span className="sidebar-link-text">Administration</span>
+                </div>
+              </button>
+            </>
+          )}
         </div>
-      </aside>
+
+      
+<div className="sidebar-footer">
+  <div className="sidebar-user">
+    <div className="sidebar-avatar">
+      {getInitials(loggedInUser.name)}
+    </div>
+
+    <div className="sidebar-user-info">
+      <span className="sidebar-user-name">
+        {loggedInUser.name}
+      </span>
+      <span className="sidebar-user-role">
+        {getDisplayRole(loggedInUser.role)}
+      </span>
+    </div>
+
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={onLogout}
+      className="sidebar-logout-button"
+      title="Logout from system"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <polyline points="16 17 21 12 16 7" />
+        <line x1="21" y1="12" x2="9" y2="12" />
+      </svg>
+    </Button>
+  </div>
+</div>
+</aside>
+
 
       {/* RIGHT CONTENT WORKSPACE */}
-      <main className="main-content-wrapper">
+      <div className="main-content-wrapper">
         <div className="dashboard-container" style={{ 
           display: "flex", 
           flexDirection: "column", 
@@ -2692,64 +2767,64 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
             </div>
           )}
 
-          {/* INTEGRATIONS HUB MODAL */}
-          {showIntegrationsModal && (
-            <div className="modal-overlay" style={{ zIndex: 1200 }} onClick={() => setShowIntegrationsModal(false)}>
-              <div className="modal-content" style={{ maxWidth: "580px", background: "var(--bg-secondary)" }} onClick={e => e.stopPropagation()}>
-                <div className="modal-header" style={{ borderBottom: "1px solid var(--border-color)", background: "var(--bg-tertiary)" }}>
-                  <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span>🔌</span> Ecommerce Integration Hub
-                  </h3>
-                  <button className="modal-close" onClick={() => setShowIntegrationsModal(false)}>&times;</button>
-                </div>
-                <div className="modal-body" style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.82rem", margin: 0 }}>
-                    Connect your ecommerce platforms to sync live orders, shipments, and customer data into the Dispatch Command Center.
-                  </p>
-                  {[
-                    { key: "shopify", name: "Shopify", emoji: "🛒", desc: "Orders, customers, fulfilments", color: "#96BF48" },
-                    { key: "woocommerce", name: "WooCommerce", emoji: "🚧", desc: "Orders, shipping, status updates", color: "#9B59B6" },
-                    { key: "shiprocket", name: "Shiprocket", emoji: "🚀", desc: "Courier allocation, tracking, SLA", color: "#3B82F6" }
-                  ].map(plat => {
-                    const cfg = integrationStatus[plat.key] || {};
-                    const isSyncing = integrationSyncing === plat.key;
-                    const statusClass = cfg.mode === "demo" ? "demo" : cfg.connected ? "connected" : "disconnected";
-                    const statusLabel = cfg.mode === "demo" ? "Demo Mode" : cfg.connected ? "Connected" : "Not Connected";
-                    return (
-                      <div key={plat.key} className="integration-card">
-                        <div className="integration-logo" style={{ background: `${plat.color}18`, border: `1px solid ${plat.color}33` }}>
-                          <span>{plat.emoji}</span>
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "2px" }}>
-                            <span style={{ fontWeight: "700", fontSize: "0.92rem" }}>{plat.name}</span>
-                            <div className={`integration-status-dot ${statusClass}`} />
-                            <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: "600" }}>{statusLabel}</span>
-                          </div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>{plat.desc}</div>
-                          {cfg.lastSync && <div style={{ fontSize: "0.7rem", color: "#10b981", marginTop: "2px" }}>Last synced: {cfg.lastSync} • {cfg.orders} records</div>}
-                        </div>
-                        <button
-                          className="btn btn-small btn-secondary"
-                          disabled={isSyncing}
-                          onClick={() => handleSyncIntegration(plat.key)}
-                          style={{ padding: "6px 12px", fontSize: "0.75rem", opacity: isSyncing ? 0.7 : 1 }}
-                        >
-                          {isSyncing ? "⟳ Syncing..." : cfg.mode === "demo" ? "🔄 Sync Now" : "+ Connect"}
-                        </button>
+          {/* INTEGRATIONS HUB DIALOG */}
+          <Dialog open={showIntegrationsModal} onOpenChange={setShowIntegrationsModal}>
+            <DialogContent className="max-w-[580px] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden">
+              <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+                <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-100">
+                  <span>🔌</span> Ecommerce Integration Hub
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-400">
+                  Connect your ecommerce platforms to sync live orders, shipments, and customer data into the Dispatch Command Center.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="p-6 flex flex-col gap-4">
+                {[
+                  { key: "shopify", name: "Shopify", emoji: "🛒", desc: "Orders, customers, fulfilments", color: "#96BF48" },
+                  { key: "woocommerce", name: "WooCommerce", emoji: "🚧", desc: "Orders, shipping, status updates", color: "#9B59B6" },
+                  { key: "shiprocket", name: "Shiprocket", emoji: "🚀", desc: "Courier allocation, tracking, SLA", color: "#3B82F6" }
+                ].map(plat => {
+                  const cfg = integrationStatus[plat.key] || {};
+                  const isSyncing = integrationSyncing === plat.key;
+                  const statusClass = cfg.mode === "demo" ? "demo" : cfg.connected ? "connected" : "disconnected";
+                  const statusLabel = cfg.mode === "demo" ? "Demo Mode" : cfg.connected ? "Connected" : "Not Connected";
+                  return (
+                    <div key={plat.key} className="integration-card flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-800/80 bg-slate-950/30">
+                      <div className="integration-logo w-10 h-10 flex items-center justify-center rounded-lg" style={{ background: `${plat.color}18`, border: `1px solid ${plat.color}33` }}>
+                        <span>{plat.emoji}</span>
                       </div>
-                    );
-                  })}
-                  <div style={{ background: "rgba(59, 130, 246, 0.06)", border: "1px solid rgba(59, 130, 246, 0.15)", borderRadius: "12px", padding: "12px 16px", fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                    💡 <strong style={{ color: "var(--text-primary)" }}>Demo Mode Active:</strong> All data sourced from uploaded CSV dataset. Connect a live API key to replace with real-time ecommerce data.
-                  </div>
-                </div>
-                <div className="modal-footer" style={{ background: "var(--bg-tertiary)", borderTop: "1px solid var(--border-color)" }}>
-                  <button className="btn btn-secondary" onClick={() => setShowIntegrationsModal(false)}>Close</button>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span className="font-semibold text-sm text-slate-200">{plat.name}</span>
+                          <div className={`integration-status-dot ${statusClass}`} />
+                          <span className="text-[10px] text-slate-400 font-semibold">{statusLabel}</span>
+                        </div>
+                        <div className="text-xs text-slate-400 truncate">{plat.desc}</div>
+                        {cfg.lastSync && <div className="text-[10px] text-emerald-400 mt-1">Last synced: {cfg.lastSync} • {cfg.orders} records</div>}
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isSyncing}
+                        onClick={() => handleSyncIntegration(plat.key)}
+                        className="text-xs h-8 px-3 font-semibold"
+                      >
+                        {isSyncing ? "⟳ Syncing..." : cfg.mode === "demo" ? "🔄 Sync Now" : "+ Connect"}
+                      </Button>
+                    </div>
+                  );
+                })}
+                <div className="bg-blue-950/20 border border-blue-900/30 rounded-xl p-3.5 text-xs text-slate-400 leading-relaxed">
+                  💡 <strong className="text-slate-200">Demo Mode Active:</strong> All data sourced from uploaded CSV dataset. Connect a live API key to replace with real-time ecommerce data.
                 </div>
               </div>
-            </div>
-          )}
+
+              <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
+                <Button variant="secondary" size="sm" onClick={() => setShowIntegrationsModal(false)}>Close</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
 
           {/* CRM Operations Tab Content */}
           {activeTab === "crm" && hasAccess("crm") && (
@@ -3318,71 +3393,73 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
           )}
 
         </div>
-      </main>
+      </div>
 
-      {/* Courier Escalation Modal */}
-      {showCourierModal && (
-        <div className="modal-overlay" style={{ zIndex: 1000 }}>
-          <div className="modal-content" style={{ maxWidth: "600px", background: "var(--bg-secondary)", border: "1px solid rgba(239, 68, 68, 0.25)" }}>
-            <div className="modal-header" style={{ borderBottom: "1px solid var(--border-color)", background: "var(--bg-tertiary)" }}>
-              <h3 style={{ display: "flex", gap: "10px", alignItems: "center", margin: 0, color: "#fca5a5" }}>
-                <span>🚨</span>
-                <span>Raise Courier Escalation - BlueDart</span>
-              </h3>
-              <button className="modal-close" onClick={() => setShowCourierModal(false)}>&times;</button>
-            </div>
-            
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              const subject = e.target.subject.value;
-              const email = e.target.email.value;
-              const msg = e.target.message.value;
-              handleDispatchCourierEscalation(subject, email, msg);
-            }}>
-              <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: "15px", padding: "20px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <label style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: "600" }}>Escalation Destination Email</label>
-                  <input 
-                    name="email" 
-                    type="email" 
-                    defaultValue="partnerships@bluedart.com" 
-                    required 
-                    style={{ width: "100%", padding: "8px 12px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", color: "var(--text-primary)", borderRadius: "8px" }}
-                  />
-                </div>
-                
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <label style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: "600" }}>Subject</label>
-                  <input 
-                    name="subject" 
-                    type="text" 
-                    defaultValue={`URGENT SLA BREACH: ${orders.filter(o => o.Courier?.trim() === "BlueDart" && isActionableDelay(o)).length || 7} Active Delays Warning`} 
-                    required 
-                    style={{ width: "100%", padding: "8px 12px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", color: "var(--text-primary)", borderRadius: "8px" }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <label style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: "600" }}>Warning Escalation Message</label>
-                  <textarea 
-                    name="message" 
-                    value={courierEscalationMessage}
-                    onChange={(e) => setCourierEscalationMessage(e.target.value)}
-                    required 
-                    rows={8}
-                    style={{ width: "100%", padding: "8px 12px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", color: "var(--text-primary)", borderRadius: "8px", fontFamily: "inherit", fontSize: "0.85rem", resize: "vertical" }}
-                  />
-                </div>
+      {/* Courier Escalation Dialog */}
+      <Dialog open={showCourierModal} onOpenChange={setShowCourierModal}>
+        <DialogContent className="max-w-[600px] bg-slate-900 border border-red-950 text-slate-100 p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-red-400">
+              <span>🚨</span>
+              <span>Raise Courier Escalation - BlueDart</span>
+            </DialogTitle>
+            <DialogDescription className="text-sm text-slate-400">
+              Send an official SLA breach warning notification directly to the logistics partner.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const subject = e.target.subject.value;
+            const email = e.target.email.value;
+            const msg = e.target.message.value;
+            handleDispatchCourierEscalation(subject, email, msg);
+          }}>
+            <div className="p-6 flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Escalation Destination Email</label>
+                <input 
+                  name="email" 
+                  type="email" 
+                  defaultValue="partnerships@bluedart.com" 
+                  required 
+                  className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-red-500 w-full"
+                />
               </div>
               
-              <div className="modal-footer" style={{ background: "var(--bg-tertiary)", borderTop: "1px solid var(--border-color)", display: "flex", justifyContent: "flex-end", gap: "10px", padding: "15px 20px" }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setShowCourierModal(false)}>Cancel</button>
-                <button type="submit" className="btn-primary" style={{ backgroundColor: "#ef4444", color: "#fff", border: "none", padding: "8px 16px", borderRadius: "6px", fontWeight: "600", cursor: "pointer" }}>Dispatch Official Warning</button>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Subject</label>
+                <input 
+                  name="subject" 
+                  type="text" 
+                  defaultValue={`URGENT SLA BREACH: ${orders.filter(o => o.Courier?.trim() === "BlueDart" && isActionableDelay(o)).length || 7} Active Delays Warning`} 
+                  required 
+                  className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-red-500 w-full"
+                />
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Warning Escalation Message</label>
+                <textarea 
+                  name="message" 
+                  value={courierEscalationMessage}
+                  onChange={(e) => setCourierEscalationMessage(e.target.value)}
+                  required 
+                  rows={6}
+                  className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-3 text-xs focus:outline-none focus:ring-1 focus:ring-red-500 resize-none w-full"
+                />
+              </div>
+            </div>
+            
+            <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setShowCourierModal(false)}>Cancel</Button>
+              <Button type="submit" size="sm" className="bg-red-600 hover:bg-red-700 text-white font-semibold">
+                Dispatch Official Warning
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Toast Notification */}
       {toastMessage && (
@@ -3409,223 +3486,203 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
         </div>
       )}
 
-      {/* Monthly Executive Report Modal */}
-      {showReportModal && (
-        <div className="modal-overlay" style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.85)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1100, padding: "20px" }}>
-          <div className="modal-content" style={{ backgroundColor: "#0f172a", border: "1px solid var(--border-color)", borderRadius: "18px", width: "100%", maxWidth: "800px", display: "flex", flexDirection: "column", maxHeight: "90vh", overflow: "hidden", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.5)" }}>
-            
-            {/* Modal Header */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 25px", borderBottom: "1px solid var(--border-color)", background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "1.5rem" }}>📊</span>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: "700", border: "none", padding: 0 }}>Monthly Executive Performance Report</h3>
-                  <p style={{ margin: "2px 0 0 0", color: "var(--text-secondary)", fontSize: "0.78rem" }}>Audit Period: June 1, 2026 - June 30, 2026</p>
-                </div>
+      {/* Monthly Executive Report Dialog */}
+      <Dialog open={showReportModal} onOpenChange={setShowReportModal}>
+        <DialogContent className="max-w-[800px] h-[90vh] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden flex flex-col">
+          <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55 flex flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">📊</span>
+              <div>
+                <DialogTitle className="text-lg font-bold text-slate-100">Monthly Executive Performance Report</DialogTitle>
+                <DialogDescription className="text-xs text-slate-400">Audit Period: June 1, 2026 - June 30, 2026</DialogDescription>
               </div>
-              <button 
-                onClick={() => setShowReportModal(false)}
-                style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: "1.4rem" }}
-              >
-                &times;
-              </button>
+            </div>
+          </DialogHeader>
+
+          {/* Modal Body (Printable Report Container) */}
+          <div id="printable-executive-report" className="p-8 overflow-y-auto flex-1 flex flex-col gap-6 bg-slate-900 text-slate-200">
+            {/* Logo / Letterhead */}
+            <div className="flex justify-between items-start border-b-2 border-slate-800 pb-4">
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">DISPATCHIQ</h1>
+                <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Enterprise Operations Analytics</span>
+              </div>
+              <div className="text-right text-xs">
+                <p className="font-semibold text-slate-300">Report ID: DIQ-2026-M6</p>
+                <p className="text-slate-500 mt-0.5">Date Generated: June 17, 2026</p>
+              </div>
             </div>
 
-            {/* Modal Body (Printable Report Container) */}
-            <div id="printable-executive-report" style={{ padding: "30px 40px", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: "25px", backgroundColor: "#0f172a", color: "#e2e8f0" }}>
-              {/* Logo / Letterhead */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "2px solid #334155", paddingBottom: "15px" }}>
-                <div>
-                  <h1 style={{ fontSize: "1.7rem", fontWeight: "800", color: "var(--text-primary)", margin: 0 }}>DISPATCHIQ</h1>
-                  <span style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "#94a3b8", fontWeight: "700", letterSpacing: "0.1em" }}>Enterprise Operations Analytics</span>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: "600" }}>Report ID: DIQ-2026-M6</p>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.82rem", color: "var(--text-secondary)" }}>Date Generated: June 17, 2026</p>
-                </div>
-              </div>
-
-              {/* Executive Summary Section */}
-              <div style={{ 
-                padding: "20px 25px", 
-                borderRadius: "12px", 
-                backgroundColor: "rgba(245, 158, 11, 0.04)", 
-                border: "1px solid rgba(245, 158, 11, 0.2)", 
-                marginBottom: "5px" 
-              }}>
-                <h3 style={{ margin: "0 0 12px 0", fontSize: "1.1rem", fontWeight: "800", color: "#fbbf24", border: "none", padding: 0 }}>
-                  📋 Executive Summary
-                </h3>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "25px", fontSize: "0.85rem", color: "#cbd5e1" }}>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Report Name:</span>
-                      <strong style={{ color: "#e2e8f0" }}>Enterprise Operations Report</strong>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Date:</span>
-                      <strong style={{ color: "#e2e8f0" }}>01 July 2026</strong>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Revenue at Risk:</span>
-                      <strong style={{ color: "#ef4444" }}>₹{(delayedRevenue / 100000).toFixed(2)}L</strong>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Critical Orders:</span>
-                      <strong style={{ color: "#fca5a5" }}>{orders.filter(isActionableDelay).length}</strong>
-                    </div>
+            {/* Executive Summary Section */}
+            <div className="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20">
+              <h3 className="text-sm font-extrabold text-amber-400 mb-3 flex items-center gap-2">
+                📋 Executive Summary
+              </h3>
+              <div className="grid grid-cols-2 gap-6 text-xs text-slate-300">
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Report Name:</span>
+                    <strong className="text-slate-200">Enterprise Operations Report</strong>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Customers at Churn Risk:</span>
-                      <strong style={{ color: "#c084fc" }}>{criticalHealthCustomers.length}</strong>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Top Courier Issue:</span>
-                      <strong style={{ color: "#f87171" }}>{worstCourier}</strong>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "var(--text-secondary)" }}>Highest Risk Region:</span>
-                      <strong style={{ color: "#fbbf24" }}>{regionAtRisk} Zone</strong>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "2px", borderTop: "1px dashed rgba(255,255,255,0.1)", paddingTop: "6px" }}>
-                      <span style={{ color: "#a78bfa", fontWeight: "700", fontSize: "0.78rem" }}><Zap size={16} style={{marginRight: '6px'}} />AI Recommendation:</span>
-                      <span style={{ color: "#e2e8f0", fontSize: "0.78rem", fontWeight: "500" }}>Shift 15% volume from {worstCourier} to {bestCourier}.</span>
-                    </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Date:</span>
+                    <strong className="text-slate-200">01 July 2026</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Revenue at Risk:</span>
+                    <strong className="text-red-400">₹{(delayedRevenue / 100000).toFixed(2)}L</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Critical Orders:</span>
+                    <strong className="text-red-300">{orders.filter(isActionableDelay).length}</strong>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Customers at Churn Risk:</span>
+                    <strong className="text-purple-300">{criticalHealthCustomers.length}</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Top Courier Issue:</span>
+                    <strong className="text-red-300">{worstCourier}</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Highest Risk Region:</span>
+                    <strong className="text-amber-300">{regionAtRisk} Zone</strong>
+                  </div>
+                  <div className="flex flex-col gap-1 border-t border-dashed border-slate-800 pt-2 mt-1">
+                    <span className="text-purple-400 font-bold text-[11px] flex items-center gap-1.5"><Zap size={14} />AI Recommendation:</span>
+                    <span className="text-slate-200 text-[11px]">Shift 15% volume from {worstCourier} to {bestCourier}.</span>
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Grid 1: Sales & Financial */}
+            {/* Grid 1: Sales & Financial */}
+            <div>
+              <h4 className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2.5">1. Sales & Profitability Analysis</h4>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl border border-slate-850 bg-slate-950/20">
+                  <span className="text-[10px] text-slate-400">Total Booked Sales</span>
+                  <h3 className="text-lg font-bold text-sky-400 mt-1">₹2.45Cr</h3>
+                  <span className="text-[10px] text-emerald-400 font-semibold block mt-1">↑ 12.4% MoM growth</span>
+                </div>
+                <div className="p-4 rounded-xl border border-slate-850 bg-slate-950/20">
+                  <span className="text-[10px] text-slate-400">Operating Expenses</span>
+                  <h3 className="text-lg font-bold text-slate-300 mt-1">₹1.97Cr</h3>
+                  <span className="text-[10px] text-slate-500 block mt-1">Includes logistics & procurement</span>
+                </div>
+                <div className="p-4 rounded-xl border border-slate-850 bg-slate-950/20">
+                  <span className="text-[10px] text-slate-400">Net Profit Margin</span>
+                  <h3 className="text-lg font-bold text-emerald-400 mt-1">₹48.2L</h3>
+                  <span className="text-[10px] text-emerald-400 block mt-1">19.6% net margin yield</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Grid 2: CSAT / Employee / Courier */}
+            <div className="grid grid-cols-2 gap-6">
               <div>
-                <h4 style={{ textTransform: "uppercase", color: "#94a3b8", fontSize: "0.8rem", fontWeight: "800", margin: "0 0 10px 0", letterSpacing: "0.05em" }}>1. Sales & Profitability Analysis</h4>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "15px" }}>
-                  <div style={{ padding: "15px", borderRadius: "10px", backgroundColor: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Total Booked Sales</span>
-                    <h3 style={{ margin: "5px 0 0 0", fontSize: "1.4rem", color: "#38bdf8", border: "none", padding: 0 }}>₹2.45Cr</h3>
-                    <span style={{ fontSize: "0.7rem", color: "#4ade80" }}>↑ 12.4% MoM growth</span>
-                  </div>
-                  <div style={{ padding: "15px", borderRadius: "10px", backgroundColor: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Operating Expenses</span>
-                    <h3 style={{ margin: "5px 0 0 0", fontSize: "1.4rem", color: "#94a3b8", border: "none", padding: 0 }}>₹1.97Cr</h3>
-                    <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)" }}>Includes logistics & procurement</span>
-                  </div>
-                  <div style={{ padding: "15px", borderRadius: "10px", backgroundColor: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Net Profit Margin</span>
-                    <h3 style={{ margin: "5px 0 0 0", fontSize: "1.4rem", color: "#34d399", border: "none", padding: 0 }}>₹48.2L</h3>
-                    <span style={{ fontSize: "0.7rem", color: "#34d399" }}>19.6% net margin yield</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Grid 2: CSAT / Employee / Courier */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
-                <div>
-                  <h4 style={{ textTransform: "uppercase", color: "#94a3b8", fontSize: "0.8rem", fontWeight: "800", margin: "0 0 10px 0", letterSpacing: "0.05em" }}>2. Customer Experience Metrics</h4>
-                  <table style={{ width: "100%", fontSize: "0.8rem", borderCollapse: "collapse" }}>
-                    <tbody>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Average CSAT rating</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700" }}>4.1 / 5.0</td></tr>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Net Promoter Score (NPS)</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700", color: "#34d399" }}>+48 (Strong)</td></tr>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Mitigated Churn Accounts</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700" }}>14 Accounts</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div>
-                  <h4 style={{ textTransform: "uppercase", color: "#94a3b8", fontSize: "0.8rem", fontWeight: "800", margin: "0 0 10px 0", letterSpacing: "0.05em" }}>3. Support Team SLA Compliance</h4>
-                  <table style={{ width: "100%", fontSize: "0.8rem", borderCollapse: "collapse" }}>
-                    <tbody>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Avg Resolution Timeline</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700" }}>2.8 Days</td></tr>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Resolved SLA Breaches</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700", color: "#38bdf8" }}>{tickets.filter(t => t.status === "Resolved").length} Cases</td></tr>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}><td style={{ padding: "6px 0", color: "var(--text-secondary)" }}>Top Performer</td><td style={{ padding: "6px 0", textAlign: "right", fontWeight: "700" }}>Ravi Kumar (96% SLA)</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Section 4: Courier Logistics */}
-              <div>
-                <h4 style={{ textTransform: "uppercase", color: "#94a3b8", fontSize: "0.8rem", fontWeight: "800", margin: "0 0 10px 0", letterSpacing: "0.05em" }}>4. Courier Performance Audit Scorecard</h4>
-                <table style={{ width: "100%", fontSize: "0.78rem", borderCollapse: "collapse" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "2px solid #334155", textAlign: "left", color: "var(--text-secondary)" }}>
-                      <th style={{ padding: "8px 0" }}>Courier Partner</th>
-                      <th style={{ padding: "8px 0" }}>Total Cargo</th>
-                      <th style={{ padding: "8px 0", textAlign: "center" }}>SLA Compliance %</th>
-                      <th style={{ padding: "8px 0", textAlign: "center" }}>Delay Rate %</th>
-                      <th style={{ padding: "8px 0", textAlign: "right" }}>Delayed Revenue Impact</th>
-                    </tr>
-                  </thead>
+                <h4 className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2.5">2. Customer Experience Metrics</h4>
+                <table className="w-full text-xs border-collapse">
                   <tbody>
-                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <td style={{ padding: "8px 0", fontWeight: "700" }}>BlueDart</td>
-                      <td style={{ padding: "8px 0" }}>142 Shipments</td>
-                      <td style={{ padding: "8px 0", textAlign: "center", color: "#34d399", fontWeight: "700" }}>94.1%</td>
-                      <td style={{ padding: "8px 0", textAlign: "center" }}>5.9%</td>
-                      <td style={{ padding: "8px 0", textAlign: "right" }}>₹1.8L</td>
-                    </tr>
-                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <td style={{ padding: "8px 0", fontWeight: "700" }}>Delhivery</td>
-                      <td style={{ padding: "8px 0" }}>118 Shipments</td>
-                      <td style={{ padding: "8px 0", textAlign: "center", color: "#fbbf24", fontWeight: "700" }}>82.2%</td>
-                      <td style={{ padding: "8px 0", textAlign: "center" }}>17.8%</td>
-                      <td style={{ padding: "8px 0", textAlign: "right" }}>₹2.4L</td>
-                    </tr>
-                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <td style={{ padding: "8px 0", fontWeight: "700" }}>DTDC</td>
-                      <td style={{ padding: "8px 0" }}>95 Shipments</td>
-                      <td style={{ padding: "8px 0", textAlign: "center", color: "#34d399", fontWeight: "700" }}>90.5%</td>
-                      <td style={{ padding: "8px 0", textAlign: "center" }}>9.5%</td>
-                      <td style={{ padding: "8px 0", textAlign: "right" }}>₹1.1L</td>
-                    </tr>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Average CSAT rating</td><td className="py-2 text-right font-bold text-slate-200">4.1 / 5.0</td></tr>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Net Promoter Score (NPS)</td><td className="py-2 text-right font-bold text-emerald-400">+48 (Strong)</td></tr>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Mitigated Churn Accounts</td><td className="py-2 text-right font-bold text-slate-200">14 Accounts</td></tr>
                   </tbody>
                 </table>
               </div>
 
-              {/* Signatures */}
-              <div style={{ marginTop: "40px", display: "flex", justifyContent: "space-between", borderTop: "1px dashed #334155", paddingTop: "20px" }}>
-                <div>
-                  <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", display: "block" }}>PREPARED BY</span>
-                  <strong style={{ fontSize: "0.85rem", display: "block", marginTop: "4px" }}>Amit Mishra</strong>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)" }}>Operations Director, DispatchIQ</span>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", display: "block" }}>APPROVED BY</span>
-                  <div style={{ width: "120px", height: "30px", borderBottom: "1px solid #94a3b8", display: "inline-block", marginBottom: "4px" }}></div>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)", display: "block" }}>Managing Founder / Board of Directors</span>
-                </div>
+              <div>
+                <h4 className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2.5">3. Support Team SLA Compliance</h4>
+                <table className="w-full text-xs border-collapse">
+                  <tbody>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Avg Resolution Timeline</td><td className="py-2 text-right font-bold text-slate-200">2.8 Days</td></tr>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Resolved SLA Breaches</td><td className="py-2 text-right font-bold text-sky-400">{tickets.filter(t => t.status === "Resolved").length} Cases</td></tr>
+                    <tr className="border-b border-slate-850"><td className="py-2 text-slate-400">Top Performer</td><td className="py-2 text-right font-bold text-slate-200">Ravi Kumar (96% SLA)</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", padding: "15px 25px", borderTop: "1px solid var(--border-color)", backgroundColor: "var(--bg-tertiary)" }}>
-              <button 
-                className="btn btn-secondary" 
-                onClick={() => setShowReportModal(false)}
-                style={{ padding: "10px 18px", borderRadius: "8px", border: "1px solid var(--border-color)", cursor: "pointer", background: "none", color: "var(--text-primary)" }}
-              >
-                Close Preview
-              </button>
-              <button 
-                className="btn btn-primary" 
-                onClick={() => window.print()}
-                style={{ padding: "10px 20px", borderRadius: "8px", border: "none", cursor: "pointer", backgroundColor: "#3b82f6", color: "#fff", fontWeight: "700" }}
-              >
-                🖨️ Print to PDF
-              </button>
+            {/* Section 4: Courier Logistics */}
+            <div>
+              <h4 className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2.5">4. Courier Performance Audit Scorecard</h4>
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="border-b-2 border-slate-800 text-left text-slate-400 font-semibold">
+                    <th className="pb-2">Courier Partner</th>
+                    <th className="pb-2">Total Cargo</th>
+                    <th className="pb-2 text-center">SLA Compliance %</th>
+                    <th className="pb-2 text-center">Delay Rate %</th>
+                    <th className="pb-2 text-right">Delayed Revenue Impact</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-slate-850">
+                    <td className="py-2 font-bold text-slate-200">BlueDart</td>
+                    <td className="py-2">142 Shipments</td>
+                    <td className="py-2 text-center text-emerald-400 font-bold">94.1%</td>
+                    <td className="py-2 text-center">5.9%</td>
+                    <td className="py-2 text-right">₹1.8L</td>
+                  </tr>
+                  <tr className="border-b border-slate-850">
+                    <td className="py-2 font-bold text-slate-200">Delhivery</td>
+                    <td className="py-2">118 Shipments</td>
+                    <td className="py-2 text-center text-amber-400 font-bold">82.2%</td>
+                    <td className="py-2 text-center">17.8%</td>
+                    <td className="py-2 text-right">₹2.4L</td>
+                  </tr>
+                  <tr className="border-b border-slate-850">
+                    <td className="py-2 font-bold text-slate-200">DTDC</td>
+                    <td className="py-2">95 Shipments</td>
+                    <td className="py-2 text-center text-emerald-400 font-bold">90.5%</td>
+                    <td className="py-2 text-center">9.5%</td>
+                    <td className="py-2 text-right">₹1.1L</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
+            {/* Signatures */}
+            <div className="mt-8 flex justify-between border-t border-dashed border-slate-800 pt-5 text-xs">
+              <div>
+                <span className="text-[10px] text-slate-450 block uppercase tracking-wider">PREPARED BY</span>
+                <strong className="text-slate-200 block mt-1">Amit Mishra</strong>
+                <span className="text-[10px] text-slate-500 block">Operations Director, DispatchIQ</span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] text-slate-450 block uppercase tracking-wider">APPROVED BY</span>
+                <div className="w-28 h-6 border-b border-slate-700 inline-block mb-1"></div>
+                <span className="text-[10px] text-slate-500 block">Managing Founder / Board of Directors</span>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+
+          {/* Modal Footer */}
+          <div className="no-print p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end gap-3">
+            <Button variant="secondary" size="sm" onClick={() => setShowReportModal(false)}>Close Preview</Button>
+            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold" onClick={() => window.print()}>
+              🖨️ Print to PDF
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* FLOATING AI COPILOT */}
       <div style={{ position: "fixed", bottom: "30px", right: "30px", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
         {isCopilotOpen && (
-          <div style={{ width: "340px", height: "420px", background: "linear-gradient(135deg, #1e1b4b 0%, #171727 100%)", borderRadius: "16px", border: "1px solid rgba(139, 92, 246, 0.4)", boxShadow: "0 20px 40px rgba(0,0,0,0.4)", display: "flex", flexDirection: "column", overflow: "hidden", marginBottom: "15px", animation: "slideUp 0.3s ease-out" }}>
-            <div style={{ padding: "15px", background: "rgba(139, 92, 246, 0.15)", borderBottom: "1px solid rgba(139, 92, 246, 0.2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ width: "340px", height: "420px", background: "linear-gradient(135deg, #10243B 0%, #071426 100%)", borderRadius: "16px", border: "1px solid rgba(22, 203, 229, 0.3)", boxShadow: "0 20px 40px rgba(0,0,0,0.4)", display: "flex", flexDirection: "column", overflow: "hidden", marginBottom: "15px", animation: "slideUp 0.3s ease-out" }}>
+            <div style={{
+  padding: "15px",
+  background: "rgba(23, 105, 232, 0.15)",
+  borderBottom: "1px solid rgba(22, 203, 229, 0.2)",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center"
+}}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "1.5rem" }}>✨</span>
+                <span style={{ fontSize: "1.5rem", color: "#16CBE5" }}>✦</span>
                 <div>
                   <h4 style={{ margin: 0, color: "#e2e8f0", fontSize: "0.95rem" }}>DispatchIQ Copilot</h4>
                   <span style={{ fontSize: "0.7rem", color: "#a78bfa" }}>Enterprise AI Agent</span>
@@ -3636,7 +3693,11 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
             
             <div style={{ flex: 1, padding: "15px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
               {copilotMessages.map((msg, i) => (
-                <div key={i} style={{ alignSelf: msg.sender === "user" ? "flex-end" : "flex-start", maxWidth: "85%", background: msg.sender === "user" ? "#3b82f6" : "rgba(255,255,255,0.05)", padding: "10px 14px", borderRadius: "12px", borderBottomRightRadius: msg.sender === "user" ? "2px" : "12px", borderBottomLeftRadius: msg.sender === "ai" ? "2px" : "12px", color: "#fff", fontSize: "0.85rem", lineHeight: "1.4", border: msg.sender === "ai" ? "1px solid rgba(255,255,255,0.1)" : "none", whiteSpace: "pre-wrap" }}>
+                <div key={i} style={{ alignSelf: msg.sender === "user" ? "flex-end" : "flex-start", maxWidth: "85%", background: msg.sender === "user"
+  ? "linear-gradient(135deg, #1769E8, #16CBE5)"
+  : "rgba(22, 105, 232, 0.10)", padding: "10px 14px", borderRadius: "12px", borderBottomRightRadius: msg.sender === "user" ? "2px" : "12px", borderBottomLeftRadius: msg.sender === "ai" ? "2px" : "12px", color: "#fff", fontSize: "0.85rem", lineHeight: "1.4", border: msg.sender === "ai"
+  ? "1px solid rgba(22, 203, 229, 0.18)"
+  : "none", whiteSpace: "pre-wrap" }}>
                   {renderCopilotMessageText(msg.text)}
                   {msg.sender === "ai" && i > 0 && (
                     <div style={{ marginTop: "10px", display: "flex", gap: "8px" }}>
@@ -3656,20 +3717,38 @@ We recommend immediately diverting 15% of North Zone dispatch volumes from BlueD
                 onChange={e => setCopilotInput(e.target.value)}
                 style={{ flex: 1, padding: "10px", borderRadius: "20px", border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.05)", color: "#fff", fontSize: "0.85rem", outline: "none" }}
               />
-              <button type="submit" style={{ background: "#8b5cf6", color: "#fff", border: "none", borderRadius: "50%", width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+              <button type="submit" style={{background: "linear-gradient(135deg, #1769E8, #16CBE5)", color: "#fff", border: "none", borderRadius: "50%", width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
               </button>
             </form>
           </div>
         )}
 
-        <button 
+                <button
+          className="dispatchiq-ai-button"
           onClick={() => setIsCopilotOpen(!isCopilotOpen)}
-          style={{ width: "60px", height: "60px", borderRadius: "30px", background: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)", border: "none", color: "#fff", fontSize: "1.8rem", cursor: "pointer", boxShadow: "0 10px 25px rgba(139, 92, 246, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s" }}
-          onMouseOver={e => e.currentTarget.style.transform = "scale(1.05)"}
-          onMouseOut={e => e.currentTarget.style.transform = "scale(1)"}
+          title="DispatchIQ AI Assistant"
         >
-          ✨
+          <svg
+            width="38"
+            height="38"
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M24 3 L29 17 L43 22 L29 27 L24 41 L19 27 L5 22 L19 17 Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M39 4 L41 10 L47 12 L41 14 L39 20 L37 14 L31 12 L37 10 Z"
+              fill="#16CBE5"
+            />
+            <path
+              d="M8 32 L10 37 L15 39 L10 41 L8 46 L6 41 L1 39 L6 37 Z"
+              fill="#16CBE5"
+            />
+          </svg>
         </button>
       </div>
 

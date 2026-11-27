@@ -1,0 +1,39 @@
+
+:root {
+  /* DispatchIQ Brand */
+  --di-bg: #071426;
+  --di-bg-secondary: #0B1B30;
+  --di-surface: #10243B;
+  --di-surface-hover: #16314D;
+
+  /* Brand gradients */
+  --di-blue: #1769E8;
+  --di-cyan: #16CBE5;
+  --di-gradient: linear-gradient(110deg, #1769E8, #16CBE5);
+
+  /* Borders */
+  --di-border: #193651;
+  --di-border-light: rgba(115, 180, 225, 0.18);
+
+  /* Typography */
+  --di-text: #F1F6FC;
+  --di-text-secondary: #A6B9D0;
+  --di-text-muted: #7188A3;
+
+  /* Status */
+  --di-success: #27D6A0;
+  --di-warning: #F5B942;
+  --di-danger: #F16B78;
+  --di-info: #4DAAFF;
+
+  /* Layout */
+  --di-radius-sm: 8px;
+  --di-radius-md: 13px;
+  --di-radius-lg: 19px;
+
+  --di-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.24);
+
+  --di-glow:
+    0 0 25px rgba(22, 203, 229, 0.12);
+}

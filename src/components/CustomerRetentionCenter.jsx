@@ -1,5 +1,13 @@
 import React, { useState } from "react";
 import { getCustomerCSAT, getDelayDays } from "../utils/delayHelpers";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./ui/card";
+import { Input } from "./ui/input";
+import { Progress } from "./ui/progress";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "./ui/table";
+import { DollarSign, AlertTriangle, Activity, Gift, Users, Search, Filter, Sparkles, Check, CheckCircle2 } from "lucide-react";
 
 export default function CustomerRetentionCenter({
   orders = [],
@@ -205,7 +213,6 @@ export default function CustomerRetentionCenter({
     else if (outreachAction === "refund") actionType = "Processed Refund";
 
     // 1. Log to CRM Outreach logs
-    // We mock an order ID from the customer's orders to link the log entry
     const custOrders = orders.filter(o => o.Customer === custName);
     const mockOrderId = custOrders[0]?.OrderID || "GEN-LOG";
 
@@ -215,7 +222,7 @@ export default function CustomerRetentionCenter({
       `[Retention Recovery] ${outreachDetails}`,
       "Operations Director",
       outreachAction === "coupon" ? "Accepted Coupon" : 
-      outreachAction === "refund" ? "Requested Refund" : "Wants Callback"
+      outreachAction === "refund" ? "Processed Refund" : "Wants Callback"
     );
 
     // 2. Add health boost in parent state
@@ -226,333 +233,375 @@ export default function CustomerRetentionCenter({
     setSelectedCustomerForOutreach(null);
   };
 
+  // Helper to get color values for dynamic styling
+  const getHealthColor = (health) => {
+    if (health < 40) return "text-red-400";
+    if (health < 60) return "text-amber-400";
+    if (health < 80) return "text-blue-400";
+    return "text-emerald-400";
+  };
+
+  const getHealthProgressColor = (health) => {
+    if (health < 40) return "bg-red-500";
+    if (health < 60) return "bg-amber-500";
+    if (health < 80) return "bg-blue-500";
+    return "bg-emerald-500";
+  };
+
+  const getRiskBadgeVariant = (tier) => {
+    switch (tier) {
+      case "Critical Risk": return "destructive";
+      case "High Risk": return "warning";
+      case "Medium Risk": return "blue";
+      case "Low Risk":
+      default:
+        return "success";
+    }
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "25px", animation: "fadeIn 0.3s ease-out" }}>
+    <div className="flex flex-col gap-6">
       
       {/* 4-KPI Row */}
-      <div className="kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "20px" }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* KPI 1: Churn Revenue at Risk */}
-        <div className="kpi-card danger">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Card className="border-slate-800 bg-slate-900/50 shadow-md">
+          <CardContent className="p-5 flex justify-between items-start gap-4">
             <div>
-              <h3>Retention Revenue At Risk</h3>
-              <p className="subtitle">Shopify History LTV | Churn Risk</p>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Retention Revenue At Risk</span>
+              <p className="text-xl font-extrabold text-red-450 tracking-tight mt-1">{formatRevenue(totalRiskRevenue)}</p>
+              <span className="text-[9px] text-slate-500 block mt-1">Shopify History LTV | Churn Risk</span>
             </div>
-            <span style={{ fontSize: "1.5rem" }}>💸</span>
-          </div>
-          <p className="value">{formatRevenue(totalRiskRevenue)}</p>
-        </div>
+            <div className="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-450 shrink-0">
+              <DollarSign size={16} />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* KPI 2: At Risk Accounts */}
-        <div className="kpi-card warning">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Card className="border-slate-800 bg-slate-900/50 shadow-md">
+          <CardContent className="p-5 flex justify-between items-start gap-4">
             <div>
-              <h3>High Risk Customers</h3>
-              <p className="subtitle">Shopify Accounts Health &lt; 60</p>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">High Risk Customers</span>
+              <p className="text-xl font-extrabold text-amber-400 tracking-tight mt-1">
+                {atRiskCustomers.length} <span className="text-xs font-normal text-slate-500">/ {customerStats.length} Total</span>
+              </p>
+              <span className="text-[9px] text-slate-500 block mt-1">Shopify Accounts Health &lt; 60</span>
             </div>
-            <span style={{ fontSize: "1.5rem" }}>⚠️</span>
-          </div>
-          <p className="value">{atRiskCustomers.length} <span style={{ fontSize: "0.85rem", fontWeight: "normal", color: "var(--text-secondary)" }}>/ {customerStats.length} Total</span></p>
-        </div>
+            <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <AlertTriangle size={16} />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* KPI 3: Avg Health Score */}
-        <div className="kpi-card success" style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%)", border: "1px solid rgba(59, 130, 246, 0.2)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Card className="border-slate-850 bg-gradient-to-br from-blue-950/10 to-slate-950 shadow-md border-blue-500/10">
+          <CardContent className="p-5 flex justify-between items-start gap-4">
             <div>
-              <h3>Brand Health Index</h3>
-              <p className="subtitle">Sourced from Shopify Health API</p>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Brand Health Index</span>
+              <p className="text-xl font-extrabold text-blue-400 tracking-tight mt-1">
+                {avgHealth} <span className="text-xs font-normal text-slate-500">/ 100</span>
+              </p>
+              <span className="text-[9px] text-slate-500 block mt-1">Sourced from Shopify Health API</span>
             </div>
-            <span style={{ fontSize: "1.5rem" }}>🛡️</span>
-          </div>
-          <p className="value" style={{ color: "var(--accent-blue)" }}>{avgHealth} <span style={{ fontSize: "0.85rem", fontWeight: "normal", color: "var(--text-secondary)" }}>/ 100</span></p>
-        </div>
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+              <Activity size={16} />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* KPI 4: Compensation Liability */}
-        <div className="kpi-card purple">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Card className="border-slate-800 bg-slate-900/50 shadow-md">
+          <CardContent className="p-5 flex justify-between items-start gap-4">
             <div>
-              <h3>Estimated Recovery Cost</h3>
-              <p className="subtitle">Projected compensation pool</p>
+              <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Estimated Recovery Cost</span>
+              <p className="text-xl font-extrabold text-violet-400 tracking-tight mt-1">₹{compensationPool.toLocaleString()}</p>
+              <span className="text-[9px] text-slate-500 block mt-1">Projected compensation pool</span>
             </div>
-            <span style={{ fontSize: "1.5rem" }}>🎁</span>
-          </div>
-          <p className="value">₹{compensationPool.toLocaleString()}</p>
-        </div>
+            <div className="w-9 h-9 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 shrink-0">
+              <Gift size={16} />
+            </div>
+          </CardContent>
+        </Card>
 
       </div>
 
       {/* Main Customers List Panel */}
-      <div id="retention-churn-panel" className="panel" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "15px" }}>
+      <Card className="border-slate-800 bg-slate-900/50 shadow-lg">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-              <h2 style={{ margin: 0, border: "none", padding: 0 }}>👥 Customers Likely To Churn</h2>
-              <span className="badge badge-blue" style={{ fontSize: "0.72rem", padding: "3px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "bold" }}>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <span>👥</span> Customers Likely To Churn
+              </CardTitle>
+              <Badge variant="blue" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-blue-950/30 border-blue-900/40">
                 🔌 Shopify CRM Connector | Live Sync
-              </span>
+              </Badge>
             </div>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: "4px 0 0 0" }}>
+            <CardDescription className="text-xs text-slate-400 mt-1">
               Prioritized list of customer accounts graded by health score, delays, active complaints, and revenue size.
-            </p>
+            </CardDescription>
           </div>
 
-          <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-            <span className="badge badge-red" style={{ fontWeight: "700" }}>
-              {atRiskCustomers.length} At Churn Risk
-            </span>
-          </div>
-        </div>
+          <Badge variant="destructive" className="text-[10px] px-3 py-1 font-bold">
+            {atRiskCustomers.length} At Churn Risk
+          </Badge>
+        </CardHeader>
 
-        {/* Filters and search bar */}
-        <div style={{ 
-          display: "flex", 
-          flexWrap: "wrap", 
-          gap: "12px", 
-          alignItems: "center", 
-          background: "rgba(30, 41, 59, 0.2)", 
-          padding: "12px 18px", 
-          borderRadius: "10px", 
-          border: "1px solid var(--border-color)" 
-        }}>
-          <div style={{ flex: "1 1 200px" }}>
-            <input
-              type="text"
-              placeholder="Search Customer Name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: "100%", padding: "8px 12px", fontSize: "0.85rem" }}
-            />
-          </div>
-          
-          <div>
-            <select 
-              value={riskFilter} 
-              onChange={(e) => setRiskFilter(e.target.value)}
-              style={{ padding: "8px 12px", fontSize: "0.85rem" }}
-            >
-              <option value="all">All Risk Tiers</option>
-              <option value="critical">Critical Risk (&lt; 40)</option>
-              <option value="high">High Risk (40 - 59)</option>
-              <option value="medium">Medium Risk (60 - 79)</option>
-              <option value="low">Low Risk (80 - 100)</option>
-            </select>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: "10px" }}>
-            <input 
-              type="checkbox" 
-              id="highRiskToggle" 
-              checked={showHighRiskOnly}
-              onChange={(e) => setShowHighRiskOnly(e.target.checked)}
-              style={{ width: "15px", height: "15px", cursor: "pointer" }}
-            />
-            <label htmlFor="highRiskToggle" style={{ fontSize: "0.82rem", color: "var(--text-primary)", cursor: "pointer", fontWeight: "600" }}>
-              Show High Churn Risk Only (&lt; 60)
-            </label>
-          </div>
-
-          <div style={{ marginLeft: "auto", color: "var(--text-secondary)", fontSize: "0.8rem" }}>
-            Showing <strong>{Math.min(showAllCustomers ? filteredStats.length : 10, filteredStats.length)}</strong> of <strong>{customerStats.length}</strong> accounts
-          </div>
-        </div>
-
-        {/* Churn Scorecard Table */}
-        <div className="table-wrapper">
-          <table className="crm-table">
-            <thead>
-              <tr>
-                <th>Customer Name</th>
-                <th style={{ width: "160px" }}>Health Score</th>
-                <th>Risk Tier</th>
-                <th>
-                  Revenue (LTV)
-                  <span className="tooltip-container" style={{ fontSize: "0.78rem", cursor: "help", marginLeft: "4px" }}>
-                    ℹ️
-                    <span className="tooltip-text" style={{ width: "200px" }}>Imported from Shopify History (Active value + Historical LTV)</span>
-                  </span>
-                </th>
-                <th style={{ textAlign: "center" }}>Delays</th>
-                <th style={{ textAlign: "center" }}>CSAT</th>
-                <th style={{ textAlign: "center" }}>Complaints</th>
-                <th>Suggested Recovery Action</th>
-                <th>Compensation Needed</th>
-                <th style={{ textAlign: "center" }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStats.length > 0 ? (
-                (showAllCustomers ? filteredStats : filteredStats.slice(0, 10)).map((cust) => {
-                  // Colored score indicator
-                  let barColor = "var(--accent-green)";
-                  if (cust.health < 40) barColor = "var(--accent-red)";
-                  else if (cust.health < 60) barColor = "var(--accent-amber)";
-                  else if (cust.health < 80) barColor = "var(--accent-blue)";
-
-                  const qHighlight = searchQuery.toLowerCase();
-                  const isPriyaHighlight = qHighlight.includes("priya");
-                  const isHighlighted = searchQuery && (
-                    cust.customer.toLowerCase() === qHighlight ||
-                    (isPriyaHighlight && cust.customer.toLowerCase().includes("priiya")) ||
-                    orders.filter(o => o.Customer === cust.customer).some(o => o.OrderID?.toLowerCase() === qHighlight)
-                  );
-                  const highlightClass = isHighlighted ? (cust.health < 40 ? "highlight-pulse-red" : "highlight-pulse-green") : "";
-
-                  return (
-                    <tr key={cust.customer} className={highlightClass}>
-                      <td style={{ fontWeight: "700", color: "#f1f5f9" }}>{cust.customer}</td>
-                      <td>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <div style={{ flex: 1, height: "6px", background: "rgba(255,255,255,0.1)", borderRadius: "3px", overflow: "hidden" }}>
-                            <div style={{ width: `${cust.health}%`, height: "100%", background: barColor }} />
-                          </div>
-                          <span style={{ fontSize: "0.85rem", fontWeight: "800", color: barColor, minWidth: "25px", textAlign: "right" }}>
-                            {cust.health}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="badge" style={{ color: cust.riskColor, background: cust.riskBg, border: `1px solid ${cust.riskColor}22` }}>
-                          {cust.riskTier}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: "600" }}>{formatRevenue(cust.revenue)}</td>
-                      <td style={{ textAlign: "center", color: cust.delays > 0 ? "var(--accent-red)" : "var(--text-secondary)", fontWeight: cust.delays > 0 ? "700" : "500" }}>
-                        {cust.delays}
-                      </td>
-                      <td style={{ textAlign: "center", fontWeight: "700", color: cust.avgCSAT < 3.0 ? "var(--accent-red)" : "var(--accent-green)" }}>
-                        ⭐ {cust.avgCSAT.toFixed(1)}
-                      </td>
-                      <td style={{ textAlign: "center", color: cust.complaints > 0 ? "var(--accent-red)" : "var(--text-secondary)", fontWeight: cust.complaints > 0 ? "700" : "500" }}>
-                        {cust.complaints}
-                      </td>
-                      <td style={{ fontSize: "0.85rem", color: "#e2e8f0" }}>{cust.suggestedAction}</td>
-                      <td style={{ fontSize: "0.85rem", color: cust.health < 60 ? "#fca5a5" : "#cbd5e1", fontWeight: cust.health < 60 ? "600" : "400" }}>
-                        {cust.compensation}
-                      </td>
-                      <td style={{ textAlign: "center" }}>
-                        <button
-                          className="btn btn-small btn-primary"
-                          onClick={() => handleOpenOutreach(cust)}
-                          style={{ padding: "5px 10px", fontSize: "0.78rem" }}
-                        >
-                          Outreach
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan="10" style={{ textAlign: "center", padding: "40px", color: "var(--text-secondary)" }}>
-                    No customer accounts match the filter criteria.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {filteredStats.length > 10 && (
-          <button className="view-all-btn" onClick={() => setShowAllCustomers(p => !p)}>
-            {showAllCustomers ? (
-              <><span>▲</span> Show Top 10 Only</>
-            ) : (
-              <><span>▼</span> View All {filteredStats.length} At-Risk Customers</>
-            )}
-          </button>
-        )}
-
-      </div>
-
-      {/* Outreach modal */}
-      {showOutreachModal && selectedCustomerForOutreach && (
-        <div className="modal-overlay" style={{ zIndex: 1100 }}>
-          <div className="modal-content" style={{ maxWidth: "550px", background: "var(--bg-secondary)", border: "1px solid var(--border-color)" }}>
-            <div className="modal-header" style={{ borderBottom: "1px solid var(--border-color)", background: "var(--bg-tertiary)" }}>
-              <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-                <span>🎯</span> Trigger Retention Outreach
-              </h3>
-              <button className="modal-close" onClick={() => {
-                setShowOutreachModal(false);
-                setSelectedCustomerForOutreach(null);
-              }}>&times;</button>
+        <CardContent className="p-6 flex flex-col gap-6">
+          {/* Filters and search bar */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-4 bg-slate-950/40 border border-slate-850 p-4 rounded-xl">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+              <Input
+                type="text"
+                placeholder="Search Customer Name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9 text-xs"
+              />
             </div>
             
-            <form onSubmit={handleSubmitOutreach}>
-              <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: "15px", padding: "20px" }}>
-                
-                <div style={{ background: "rgba(0,0,0,0.2)", padding: "12px", borderRadius: "8px", border: "1px solid var(--border-color)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ color: "var(--text-secondary)", fontSize: "0.82rem" }}>Customer Name:</span>
-                    <strong style={{ color: "var(--text-primary)" }}>{selectedCustomerForOutreach.customer}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ color: "var(--text-secondary)", fontSize: "0.82rem" }}>Current Health Score:</span>
-                    <strong style={{ color: selectedCustomerForOutreach.health < 60 ? "var(--accent-red)" : "var(--accent-green)" }}>
-                      {selectedCustomerForOutreach.health} / 100
-                    </strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)", fontSize: "0.82rem" }}>Revenue LTV:</span>
-                    <strong style={{ color: "var(--text-primary)" }}>{formatRevenue(selectedCustomerForOutreach.revenue)}</strong>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <label style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: "600" }}>Recovery Action Type</label>
-                  <select
-                    value={outreachAction}
-                    onChange={(e) => {
-                      setOutreachAction(e.target.value);
-                      if (e.target.value === "coupon") {
-                        setOutreachDetails("Send 15% discount coupon and refund shipping charges.");
-                      } else if (e.target.value === "refund") {
-                        setOutreachDetails("Issue ₹500 wallet credit and arranged urgent supervisor call to apologize for the extreme delay.");
-                      } else {
-                        setOutreachDetails("Send customized brand relationship check-in email.");
-                      }
-                    }}
-                    style={{ width: "100%", padding: "8px 12px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", color: "var(--text-primary)", borderRadius: "8px" }}
-                  >
-                    <option value="coupon">Issue Discount Coupon (15% Off)</option>
-                    <option value="refund">Process Compensatory Refund & Wallet Credit</option>
-                    <option value="email">Send Relationship Check-in Email</option>
-                    <option value="call">Schedule Escalation Priority Call</option>
-                  </select>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <label style={{ fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: "600" }}>Action Notes & Instructions</label>
-                  <textarea
-                    value={outreachDetails}
-                    onChange={(e) => setOutreachDetails(e.target.value)}
-                    required
-                    rows={4}
-                    style={{ width: "100%", padding: "8px 12px", background: "var(--bg-primary)", border: "1px solid var(--border-color)", color: "var(--text-primary)", borderRadius: "8px", fontSize: "0.85rem", resize: "none" }}
-                  />
-                </div>
-
-                <p style={{ color: "var(--accent-blue)", fontSize: "0.78rem", margin: "5px 0 0 0", fontStyle: "italic" }}>
-                  💡 Executing this action will instantly boost the customer's health index by 10 points and record the event in the outreach logs.
-                </p>
-
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Filter size={13} className="text-slate-450" />
+                <select 
+                  value={riskFilter} 
+                  onChange={(e) => setRiskFilter(e.target.value)}
+                  className="bg-slate-900 border border-slate-800 text-slate-300 text-xs rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                >
+                  <option value="all">All Risk Tiers</option>
+                  <option value="critical">Critical Risk (&lt; 40)</option>
+                  <option value="high">High Risk (40 - 59)</option>
+                  <option value="medium">Medium Risk (60 - 79)</option>
+                  <option value="low">Low Risk (80 - 100)</option>
+                </select>
               </div>
-              
-              <div className="modal-footer" style={{ background: "var(--bg-tertiary)", borderTop: "1px solid var(--border-color)", display: "flex", justifyContent: "flex-end", gap: "10px", padding: "15px 20px" }}>
-                <button type="button" className="btn btn-secondary" onClick={() => {
-                  setShowOutreachModal(false);
-                  setSelectedCustomerForOutreach(null);
-                }}>Cancel</button>
-                <button type="submit" className="btn-primary" style={{ backgroundColor: "var(--accent-purple)", color: "var(--text-primary)", border: "none", padding: "8px 16px", borderRadius: "6px", fontWeight: "600", cursor: "pointer" }}>
-                  Confirm Outreach Action
-                </button>
+
+              <div className="flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  id="highRiskToggle" 
+                  checked={showHighRiskOnly}
+                  onChange={(e) => setShowHighRiskOnly(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-800 text-violet-600 bg-slate-950 focus:ring-violet-500 cursor-pointer accent-violet-500"
+                />
+                <label htmlFor="highRiskToggle" className="text-xs font-semibold text-slate-300 cursor-pointer select-none">
+                  Show High Churn Risk Only (&lt; 60)
+                </label>
               </div>
-            </form>
+
+              <div className="text-[10px] text-slate-500 ml-auto lg:ml-2">
+                Showing <strong>{Math.min(showAllCustomers ? filteredStats.length : 10, filteredStats.length)}</strong> of <strong>{customerStats.length}</strong> accounts
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+
+          {/* Churn Scorecard Table */}
+          <div className="overflow-x-auto rounded-xl border border-slate-850 bg-slate-950/20">
+            <Table>
+              <TableHeader className="bg-slate-950/60">
+                <TableRow>
+                  <TableHead className="py-3 px-4">Customer Name</TableHead>
+                  <TableHead className="py-3 px-4 w-[160px]">Health Score</TableHead>
+                  <TableHead className="py-3 px-4">Risk Tier</TableHead>
+                  <TableHead className="py-3 px-4">
+                    Revenue (LTV)
+                  </TableHead>
+                  <TableHead className="py-3 px-4 text-center">Delays</TableHead>
+                  <TableHead className="py-3 px-4 text-center">CSAT</TableHead>
+                  <TableHead className="py-3 px-4 text-center">Complaints</TableHead>
+                  <TableHead className="py-3 px-4">Suggested Action</TableHead>
+                  <TableHead className="py-3 px-4">Compensation</TableHead>
+                  <TableHead className="py-3 px-4 text-center">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredStats.length > 0 ? (
+                  (showAllCustomers ? filteredStats : filteredStats.slice(0, 10)).map((cust) => {
+                    const qHighlight = searchQuery.toLowerCase();
+                    const isPriyaHighlight = qHighlight.includes("priya");
+                    const isHighlighted = searchQuery && (
+                      cust.customer.toLowerCase() === qHighlight ||
+                      (isPriyaHighlight && cust.customer.toLowerCase().includes("priiya")) ||
+                      orders.filter(o => o.Customer === cust.customer).some(o => o.OrderID?.toLowerCase() === qHighlight)
+                    );
+                    
+                    return (
+                      <TableRow 
+                        key={cust.customer} 
+                        className={`transition-colors hover:bg-slate-900/40 text-xs ${
+                          isHighlighted 
+                            ? cust.health < 40 
+                              ? "bg-rose-950/15 border-l-2 border-l-rose-500" 
+                              : "bg-emerald-950/15 border-l-2 border-l-emerald-500"
+                            : ""
+                        }`}
+                      >
+                        <TableCell className="p-4 font-bold text-slate-200">{cust.customer}</TableCell>
+                        <TableCell className="p-4">
+                          <div className="flex items-center gap-2">
+                            <Progress 
+                              value={cust.health} 
+                              indicatorColor={getHealthProgressColor(cust.health)}
+                              className="h-1.5 w-16 bg-slate-900"
+                            />
+                            <span className={`text-[10px] font-extrabold ${getHealthColor(cust.health)} min-w-[20px] text-right`}>
+                              {cust.health}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="p-4">
+                          <Badge variant={getRiskBadgeVariant(cust.riskTier)} className="text-[9px] px-1.5 py-0 font-bold uppercase tracking-wider">
+                            {cust.riskTier}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="p-4 font-semibold text-slate-300">{formatRevenue(cust.revenue)}</TableCell>
+                        <TableCell className={`p-4 text-center ${cust.delays > 0 ? "text-rose-400 font-bold" : "text-slate-500"}`}>
+                          {cust.delays}
+                        </TableCell>
+                        <TableCell className={`p-4 text-center font-extrabold ${cust.avgCSAT < 3.0 ? "text-rose-450" : "text-emerald-450"}`}>
+                          ⭐ {cust.avgCSAT.toFixed(1)}
+                        </TableCell>
+                        <TableCell className={`p-4 text-center ${cust.complaints > 0 ? "text-rose-400 font-bold" : "text-slate-500"}`}>
+                          {cust.complaints}
+                        </TableCell>
+                        <TableCell className="p-4 text-slate-400 max-w-[150px] truncate">{cust.suggestedAction}</TableCell>
+                        <TableCell className={`p-4 text-slate-400 max-w-[150px] truncate ${cust.health < 60 ? "text-rose-300 font-semibold" : ""}`}>
+                          {cust.compensation}
+                        </TableCell>
+                        <TableCell className="p-4 text-center">
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => handleOpenOutreach(cust)}
+                            className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-[10px] h-7 px-3"
+                          >
+                            Outreach
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={10} className="text-center p-10 text-slate-500 text-xs">
+                      No customer accounts match the filter criteria.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {filteredStats.length > 10 && (
+            <div className="flex justify-center mt-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowAllCustomers(p => !p)}
+                className="text-xs text-slate-400 hover:text-slate-200"
+              >
+                {showAllCustomers ? (
+                  <>▲ Show Top 10 Only</>
+                ) : (
+                  <>▼ View All {filteredStats.length} At-Risk Customers</>
+                )}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Outreach Dialog */}
+      <Dialog open={showOutreachModal && !!selectedCustomerForOutreach} onOpenChange={(open) => {
+        if (!open) {
+          setShowOutreachModal(false);
+          setSelectedCustomerForOutreach(null);
+        }
+      }}>
+        <DialogContent className="max-w-[500px] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-100">
+              <Sparkles size={18} className="text-violet-400" /> Trigger Retention Outreach
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-400 mt-1">
+              Trigger targeted retention workflows to minimize churn for high-value clients.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleSubmitOutreach}>
+            <div className="p-6 flex flex-col gap-4">
+              <div className="bg-slate-950/40 border border-slate-850 p-4 rounded-xl flex flex-col gap-2.5 text-xs">
+                <div className="flex justify-between items-center pb-1.5 border-b border-slate-900">
+                  <span className="text-slate-400">Customer Name:</span>
+                  <strong className="text-slate-200 font-semibold">{selectedCustomerForOutreach?.customer}</strong>
+                </div>
+                <div className="flex justify-between items-center pb-1.5 border-b border-slate-900">
+                  <span className="text-slate-400">Current Health Score:</span>
+                  <strong className={selectedCustomerForOutreach?.health < 60 ? "text-rose-400 font-bold" : "text-emerald-450 font-bold"}>
+                    {selectedCustomerForOutreach?.health} / 100
+                  </strong>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400">Revenue LTV:</span>
+                  <strong className="text-slate-250 font-semibold">{selectedCustomerForOutreach ? formatRevenue(selectedCustomerForOutreach.revenue) : ""}</strong>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Recovery Action Type</label>
+                <select
+                  value={outreachAction}
+                  onChange={(e) => {
+                    setOutreachAction(e.target.value);
+                    if (e.target.value === "coupon") {
+                      setOutreachDetails("Send 15% discount coupon and refund shipping charges.");
+                    } else if (e.target.value === "refund") {
+                      setOutreachDetails("Issue ₹500 wallet credit and arranged urgent supervisor call to apologize for the extreme delay.");
+                    } else {
+                      setOutreachDetails("Send customized brand relationship check-in email.");
+                    }
+                  }}
+                  className="bg-slate-950 border border-slate-850 text-slate-255 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
+                >
+                  <option value="coupon">Issue Discount Coupon (15% Off)</option>
+                  <option value="refund">Process Compensatory Refund & Wallet Credit</option>
+                  <option value="email">Send Relationship Check-in Email</option>
+                  <option value="call">Schedule Escalation Priority Call</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Action Notes & Instructions</label>
+                <textarea
+                  value={outreachDetails}
+                  onChange={(e) => setOutreachDetails(e.target.value)}
+                  required
+                  rows={3}
+                  className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-3 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none w-full"
+                />
+              </div>
+
+              <div className="text-violet-400 text-[10px] leading-relaxed italic bg-violet-950/15 border border-violet-900/20 p-3 rounded-lg flex items-start gap-2">
+                <CheckCircle2 size={13} className="shrink-0 mt-0.5 text-violet-400" />
+                <span>Executing this action will instantly boost the customer's health index by 10 points and record the event in outreach logs.</span>
+              </div>
+            </div>
+            
+            <div className="p-4 border-t border-slate-800 bg-slate-950/20 flex justify-end gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={() => {
+                setShowOutreachModal(false);
+                setSelectedCustomerForOutreach(null);
+              }}>Cancel</Button>
+              <Button type="submit" size="sm" className="bg-violet-600 hover:bg-violet-750 text-white font-semibold">
+                Confirm Outreach Action
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );

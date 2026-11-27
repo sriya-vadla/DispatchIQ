@@ -1,6 +1,7 @@
 import React from "react";
 import { Activity, AlertTriangle, CheckCircle } from "lucide-react";
 import { isActionableDelay } from "../utils/delayHelpers";
+import { Card, CardContent } from "./ui/card";
 
 export default function KPICards({ orders = [], activeSubTab = "" }) {
   // 1. Total Booked Revenue
@@ -25,85 +26,108 @@ export default function KPICards({ orders = [], activeSubTab = "" }) {
   };
 
   return (
-    <div className="kpi-grid" style={{ gap: "15px", marginBottom: "0px" }}>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       
       {/* CARD 1: REVENUE */}
-      <div 
+      <Card 
         id="revenue-card" 
-        className="kpi-card success"
-        style={activeSubTab === "revenue" ? { border: "2px solid var(--accent-green)", boxShadow: "0 0 15px rgba(16, 185, 129, 0.4)", transform: "scale(1.02)", transition: "all 0.3s ease" } : { transition: "all 0.3s ease" }}
+        className={`border-slate-800 bg-slate-900/50 shadow-md cursor-pointer transition-all duration-300 ${
+          activeSubTab === "revenue" 
+            ? "border-emerald-500 shadow-emerald-500/20 scale-[1.02] bg-emerald-950/5" 
+            : "hover:border-slate-700"
+        }`}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div className="tooltip-container">
-            <h3>Revenue</h3>
-            <span className="tooltip-text">Total value of all booked orders in the system.</span>
+        <CardContent className="p-5 flex flex-col justify-between h-full gap-3">
+          <div className="flex justify-between items-start gap-4">
+            <div>
+              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Revenue</span>
+              <p className="text-xl font-extrabold text-emerald-450 tracking-tight mt-1">{formatRevenue(totalRevenue)}</p>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-450 shrink-0">
+              <Activity size={16} strokeWidth={2.5} />
+            </div>
           </div>
-          <Activity size={20} color="var(--accent-green)" strokeWidth={2.5} />
-        </div>
-        <p className="value">{formatRevenue(totalRevenue)}</p>
-        <p className="subtitle">
-          <span style={{ color: "#a7f3d0" }}>Overall sales</span> booking value
-        </p>
-      </div>
+          <span className="text-[9px] text-slate-500">
+            <strong className="text-emerald-400 font-semibold">Overall sales</strong> booking value
+          </span>
+        </CardContent>
+      </Card>
 
       {/* CARD 2: REVENUE AT RISK */}
-      <div 
+      <Card 
         id="risk-card" 
-        className="kpi-card danger"
-        style={activeSubTab === "risk" ? { border: "2px solid var(--accent-red)", boxShadow: "0 0 15px rgba(239, 68, 68, 0.4)", transform: "scale(1.02)", transition: "all 0.3s ease" } : { transition: "all 0.3s ease" }}
+        className={`border-slate-800 bg-slate-900/50 shadow-md cursor-pointer transition-all duration-300 ${
+          activeSubTab === "risk" 
+            ? "border-rose-500 shadow-rose-500/20 scale-[1.02] bg-rose-950/5" 
+            : "hover:border-slate-700"
+        }`}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div className="tooltip-container">
-            <h3>Revenue At Risk</h3>
-            <span className="tooltip-text">Total value of shipments currently breaching delivery SLA.</span>
+        <CardContent className="p-5 flex flex-col justify-between h-full gap-3">
+          <div className="flex justify-between items-start gap-4">
+            <div>
+              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Revenue At Risk</span>
+              <p className="text-xl font-extrabold text-rose-400 tracking-tight mt-1">{formatRevenue(revenueAtRisk)}</p>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-450 shrink-0">
+              <AlertTriangle size={16} strokeWidth={2.5} />
+            </div>
           </div>
-          <AlertTriangle size={20} color="var(--accent-red)" strokeWidth={2.5} />
-        </div>
-        <p className="value">{formatRevenue(revenueAtRisk)}</p>
-        <p className="subtitle">
-          <span style={{ color: "#fca5a5", fontWeight: "700" }}>{affectedCustomers} Customers Affected</span>
-        </p>
-      </div>
+          <span className="text-[9px] text-slate-500">
+            <strong className="text-rose-400 font-bold">{affectedCustomers} Accounts Affected</strong>
+          </span>
+        </CardContent>
+      </Card>
 
       {/* CARD 3: SLA BREACHES */}
-      <div 
+      <Card 
         id="breaches-card" 
-        className="kpi-card warning"
-        style={activeSubTab === "breaches" ? { border: "2px solid var(--accent-amber)", boxShadow: "0 0 15px rgba(245, 158, 11, 0.4)", transform: "scale(1.02)", transition: "all 0.3s ease" } : { transition: "all 0.3s ease" }}
+        className={`border-slate-800 bg-slate-900/50 shadow-md cursor-pointer transition-all duration-300 ${
+          activeSubTab === "breaches" 
+            ? "border-amber-500 shadow-amber-500/20 scale-[1.02] bg-amber-950/5" 
+            : "hover:border-slate-700"
+        }`}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div className="tooltip-container">
-            <h3>SLA Breaches</h3>
-            <span className="tooltip-text">Service Level Agreement: Number of active shipments exceeding target delivery timelines.</span>
+        <CardContent className="p-5 flex flex-col justify-between h-full gap-3">
+          <div className="flex justify-between items-start gap-4">
+            <div>
+              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">SLA Breaches</span>
+              <p className="text-xl font-extrabold text-amber-400 tracking-tight mt-1">{slaBreaches.toLocaleString()}</p>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <CheckCircle size={16} strokeWidth={2.5} />
+            </div>
           </div>
-          <CheckCircle size={20} color="var(--accent-amber)" strokeWidth={2.5} />
-        </div>
-        <p className="value">{slaBreaches.toLocaleString()}</p>
-        <p className="subtitle">
-          <span style={{ color: "#fef08a" }}>Active delayed</span> order count
-        </p>
-      </div>
+          <span className="text-[9px] text-slate-500">
+            <strong className="text-amber-300 font-semibold">Active delayed</strong> order count
+          </span>
+        </CardContent>
+      </Card>
 
       {/* CARD 4: FULFILLMENT RATE */}
-      <div 
+      <Card 
         id="fulfillment-card" 
-        className="kpi-card purple"
-        style={activeSubTab === "fulfillment" ? { border: "2px solid var(--accent-purple)", boxShadow: "0 0 15px rgba(139, 92, 246, 0.4)", transform: "scale(1.02)", transition: "all 0.3s ease" } : { transition: "all 0.3s ease" }}
+        className={`border-slate-800 bg-slate-900/50 shadow-md cursor-pointer transition-all duration-300 ${
+          activeSubTab === "fulfillment" 
+            ? "border-purple-500 shadow-purple-500/20 scale-[1.02] bg-purple-950/5" 
+            : "hover:border-slate-700"
+        }`}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div className="tooltip-container">
-            <h3>Fulfillment Rate</h3>
-            <span className="tooltip-text">Percentage of total orders successfully delivered to customers.</span>
+        <CardContent className="p-5 flex flex-col justify-between h-full gap-3">
+          <div className="flex justify-between items-start gap-4">
+            <div>
+              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Fulfillment Rate</span>
+              <p className="text-xl font-extrabold text-violet-400 tracking-tight mt-1">{fulfillmentRate}%</p>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 shrink-0">
+              <CheckCircle size={16} strokeWidth={2.5} />
+            </div>
           </div>
-          <CheckCircle size={20} color="var(--accent-purple)" strokeWidth={2.5} />
-        </div>
-        <p className="value">{fulfillmentRate}%</p>
-        <p className="subtitle">
-          <span style={{ color: "#e9d5ff" }}>Delivered orders</span> ratio
-        </p>
-      </div>
+          <span className="text-[9px] text-slate-500">
+            <strong className="text-violet-300 font-semibold">Delivered orders</strong> ratio
+          </span>
+        </CardContent>
+      </Card>
 
     </div>
   );
 }
-

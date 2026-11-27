@@ -2,6 +2,10 @@ import React, { useState, useRef } from "react";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
 import { isActionableDelay, getDelayDays, parseCSVDate, getIssueCategory, getEscalationLevel, subtractDays } from "../utils/delayHelpers";
+import { Button } from "./ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { UploadCloud, FileSpreadsheet, Trash2, Check, AlertCircle, Settings, ArrowRight, ShieldAlert, Sparkles, RefreshCw } from "lucide-react";
 
 export default function DataImportView({ 
   currentOrdersCount = 0, 
@@ -416,334 +420,315 @@ export default function DataImportView({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "25px", animation: "fadeIn 0.3s ease-out" }}>
+    <div className="flex flex-col gap-6">
       
       {/* Overview/Header Panel */}
-      <div className="panel" style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", border: "1px solid var(--border-color)", padding: "24px", borderRadius: "18px" }}>
-        <h2 style={{ margin: "0 0 8px 0", fontSize: "1.25rem", border: "none", padding: 0 }}>📥 Data Operations & Pipeline Import</h2>
-        <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", margin: 0, lineHeight: "1.5" }}>
+      <Card className="border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-6 rounded-xl shadow-lg">
+        <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2 mb-2">
+          <span>📥</span> Data Operations & Pipeline Import
+        </h2>
+        <p className="text-xs text-slate-400 leading-relaxed max-w-4xl">
           Load custom logistic spreadsheets or sales order CSVs directly. The pipeline automatically normalizes column attributes, performs integrity checks, identifies delivery SLA breaches, and regenerates tracking metrics dynamically.
         </p>
-      </div>
+      </Card>
 
       {!successInfo ? (
-        <div style={{ display: "grid", gridTemplateColumns: parsedData ? "1.1fr 0.9fr" : "1fr", gap: "20px" }}>
+        <div className={`grid grid-cols-1 ${parsedData ? "lg:grid-cols-5" : "lg:grid-cols-1"} gap-6`}>
           
           {/* Upload card */}
-          <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Upload File</h3>
+          <Card className={`border-slate-800 bg-slate-900/50 shadow-lg ${parsedData ? "lg:col-span-3" : "w-full"}`}>
+            <CardHeader className="pb-4 border-b border-slate-800/80">
+              <CardTitle className="text-sm font-bold flex items-center gap-2 text-slate-200">
+                <span>📁</span> Upload Logistics File
+              </CardTitle>
+            </CardHeader>
             
-            <div 
-              onDragEnter={handleDrag}
-              onDragOver={handleDrag}
-              onDragLeave={handleDrag}
-              onDrop={handleDrop}
-              style={{
-                border: dragActive ? "2px dashed #3b82f6" : "2px dashed var(--border-color)",
-                background: dragActive ? "rgba(59, 130, 246, 0.05)" : "rgba(15, 23, 42, 0.3)",
-                borderRadius: "14px",
-                padding: "40px 20px",
-                textAlign: "center",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "12px"
-              }}
-              onClick={onButtonClick}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.xlsx,.xls"
-                onChange={handleFileChange}
-                style={{ display: "none" }}
-              />
-              {loading ? (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-                  <div className="spinner-loader" style={{
-                    width: "30px",
-                    height: "30px",
-                    border: "3px solid rgba(59, 130, 246, 0.1)",
-                    borderTop: "3px solid #3b82f6",
-                    borderRadius: "50%",
-                    animation: "spin 0.8s linear infinite"
-                  }}></div>
-                  <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>Parsing spreadsheet pipeline...</span>
-                  <style>{`
-                    @keyframes spin {
-                      0% { transform: rotate(0deg); }
-                      100% { transform: rotate(360deg); }
-                    }
-                  `}</style>
-                </div>
-              ) : (
-                <>
-                  <div style={{ fontSize: "2.5rem" }}>excel/csv</div>
-                  <div>
-                    <p style={{ margin: "0 0 6px 0", fontWeight: "600", fontSize: "0.95rem" }}>
-                      Drag & Drop files here, or <span style={{ color: "#3b82f6", textDecoration: "underline" }}>browse local files</span>
-                    </p>
-                    <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.8rem" }}>
-                      Supports CSV, XLSX, or XLS files formatted with order parameters.
-                    </p>
+            <CardContent className="p-6 flex flex-col gap-6">
+              <div 
+                onDragEnter={handleDrag}
+                onDragOver={handleDrag}
+                onDragLeave={handleDrag}
+                onDrop={handleDrop}
+                onClick={onButtonClick}
+                className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-4 ${
+                  dragActive 
+                    ? "border-violet-500 bg-violet-500/5" 
+                    : "border-slate-800 bg-slate-950/20 hover:bg-slate-950/40 hover:border-slate-700/60"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,.xlsx,.xls"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                {loading ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <RefreshCw className="w-8 h-8 text-violet-500 animate-spin" />
+                    <span className="text-xs text-slate-400 font-medium">Parsing spreadsheet pipeline...</span>
                   </div>
-                </>
+                ) : (
+                  <>
+                    <UploadCloud className="w-10 h-10 text-slate-500" />
+                    <div>
+                      <p className="text-sm font-semibold text-slate-200">
+                        Drag & Drop files here, or <span className="text-violet-400 underline">browse files</span>
+                      </p>
+                      <p className="text-xs text-slate-550 mt-1">
+                        Supports CSV, XLSX, or XLS files formatted with order parameters.
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {file && (
+                <div className="bg-slate-950/60 border border-slate-850 rounded-xl p-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileSpreadsheet className="w-6 h-6 text-emerald-500 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-200 truncate">{file.name}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">{(file.size / 1024).toFixed(1)} KB</div>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={handleClear} 
+                    className="text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/20 px-2 h-8"
+                  >
+                    <Trash2 size={14} className="mr-1" />
+                    Remove
+                  </Button>
+                </div>
               )}
-            </div>
 
-            {file && (
-              <div style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border-color)", borderRadius: "10px", padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span style={{ fontSize: "1.25rem" }}>📄</span>
-                  <div>
-                    <div style={{ fontSize: "0.88rem", fontWeight: "600", color: "var(--text-primary)" }}>{file.name}</div>
-                    <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>{(file.size / 1024).toFixed(1)} KB</div>
+              {/* Sync Configuration */}
+              {parsedData && (
+                <div className="flex flex-col gap-4 border-t border-slate-800/80 pt-5">
+                  <h4 className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <Settings size={14} /> Import Settings
+                  </h4>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div 
+                      onClick={() => setImportMode("append")}
+                      className={`border rounded-xl p-4 cursor-pointer transition-all flex flex-col gap-1.5 ${
+                        importMode === "append" 
+                          ? "border-violet-500 bg-violet-500/5" 
+                          : "border-slate-850 bg-slate-950/20 hover:bg-slate-950/40"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-xs text-slate-200">
+                        <input 
+                          type="radio" 
+                          name="importMode" 
+                          checked={importMode === "append"} 
+                          onChange={() => {}} 
+                          className="accent-violet-500 pointer-events-none"
+                        />
+                        <span>Append Dataset</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 leading-normal pl-5">
+                        Merge imported rows with existing {currentOrdersCount} records.
+                      </span>
+                    </div>
+
+                    <div 
+                      onClick={() => setImportMode("replace")}
+                      className={`border rounded-xl p-4 cursor-pointer transition-all flex flex-col gap-1.5 ${
+                        importMode === "replace" 
+                          ? "border-rose-500/50 bg-rose-500/5" 
+                          : "border-slate-850 bg-slate-950/20 hover:bg-slate-950/40"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-xs text-slate-200">
+                        <input 
+                          type="radio" 
+                          name="importMode" 
+                          checked={importMode === "replace"} 
+                          onChange={() => {}} 
+                          className="accent-rose-500 pointer-events-none"
+                        />
+                        <span className={importMode === "replace" ? "text-rose-300" : ""}>Replace Dataset</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 leading-normal pl-5">
+                        Wipe active database and reload this file as the new master database.
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <button 
-                  onClick={handleClear} 
-                  style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.85rem", fontWeight: "600" }}
-                >
-                  Remove
-                </button>
-              </div>
-            )}
 
-            {/* Sync Configuration */}
-            {parsedData && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "15px", borderTop: "1px solid var(--border-color)", paddingTop: "15px" }}>
-                <h4 style={{ margin: 0, fontSize: "0.9rem" }}>Import Settings</h4>
-                
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
-                  <label 
-                    style={{
-                      border: importMode === "append" ? "1px solid #3b82f6" : "1px solid var(--border-color)",
-                      background: importMode === "append" ? "rgba(59, 130, 246, 0.05)" : "rgba(30, 41, 59, 0.2)",
-                      borderRadius: "10px",
-                      padding: "15px",
-                      cursor: "pointer",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px"
-                    }}
-                    onClick={() => setImportMode("append")}
+                  <Button
+                    onClick={handleSyncData}
+                    disabled={errors.length > 0}
+                    size="lg"
+                    className={`w-full mt-2 font-bold text-xs py-5 ${
+                      errors.length > 0 
+                        ? "bg-slate-800 text-slate-500 cursor-not-allowed" 
+                        : "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-lg shadow-indigo-950/20"
+                    }`}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: "600", fontSize: "0.88rem" }}>
-                      <input 
-                        type="radio" 
-                        name="importMode" 
-                        checked={importMode === "append"} 
-                        onChange={() => {}} 
-                        style={{ pointerEvents: "none" }}
-                      />
-                      <span>Append Dataset</span>
-                    </div>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginLeft: "20px" }}>
-                      Merge imported rows with existing {currentOrdersCount} records.
-                    </span>
-                  </label>
-
-                  <label 
-                    style={{
-                      border: importMode === "replace" ? "1px solid #ef4444" : "1px solid var(--border-color)",
-                      background: importMode === "replace" ? "rgba(239, 68, 68, 0.05)" : "rgba(30, 41, 59, 0.2)",
-                      borderRadius: "10px",
-                      padding: "15px",
-                      cursor: "pointer",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px"
-                    }}
-                    onClick={() => setImportMode("replace")}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: "600", fontSize: "0.88rem" }}>
-                      <input 
-                        type="radio" 
-                        name="importMode" 
-                        checked={importMode === "replace"} 
-                        onChange={() => {}} 
-                        style={{ pointerEvents: "none" }}
-                      />
-                      <span style={{ color: importMode === "replace" ? "#fca5a5" : "#fff" }}>Replace Dataset</span>
-                    </div>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginLeft: "20px" }}>
-                      Wipe active database and reload this file as the new master database.
-                    </span>
-                  </label>
+                    🚀 Complete Import & Sync Dashboards
+                  </Button>
                 </div>
-
-                <button
-                  onClick={handleSyncData}
-                  disabled={errors.length > 0}
-                  className="btn-primary"
-                  style={{
-                    width: "100%",
-                    padding: "12px",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                    border: "none",
-                    cursor: errors.length > 0 ? "not-allowed" : "pointer",
-                    background: errors.length > 0 ? "var(--border-color)" : "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-                    color: "var(--text-primary)",
-                    boxShadow: errors.length > 0 ? "none" : "0 4px 15px rgba(59, 130, 246, 0.2)",
-                    marginTop: "10px"
-                  }}
-                >
-                  🚀 Complete Import & Sync Dashboards
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Right Column Wrapper */}
-          {(parsedData || errors.length > 0) && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          {parsedData && (
+            <div className="lg:col-span-2 flex flex-col gap-6">
+              
               {/* Validation Panel */}
-              <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-              <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Validation Dashboard</h3>
+              <Card className="border-slate-800 bg-slate-900/50 shadow-lg">
+                <CardHeader className="pb-4 border-b border-slate-800/80">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2 text-slate-200">
+                    <span>🔬</span> Validation Dashboard
+                  </CardTitle>
+                </CardHeader>
 
-              {/* Status summary */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
-                <div style={{ padding: "12px", background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.2)", borderRadius: "10px", textAlign: "center" }}>
-                  <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#10b981" }}>{validCount}</div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Valid Rows</div>
-                </div>
-                <div style={{ padding: "12px", background: "rgba(239, 68, 68, 0.08)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "10px", textAlign: "center" }}>
-                  <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#ef4444" }}>{errors.length}</div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Errors</div>
-                </div>
-                <div style={{ padding: "12px", background: "rgba(245, 158, 11, 0.08)", border: "1px solid rgba(245, 158, 11, 0.2)", borderRadius: "10px", textAlign: "center" }}>
-                  <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#f59e0b" }}>{warnings.length}</div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Warnings</div>
-                </div>
-              </div>
-
-              {/* Actionable delay notification */}
-              {ticketsToGenerate.length > 0 && (
-                <div style={{ background: "rgba(139, 92, 246, 0.08)", border: "1px solid rgba(139, 92, 246, 0.25)", padding: "12px 18px", borderRadius: "10px", display: "flex", gap: "12px", alignItems: "center" }}>
-                  <span style={{ fontSize: "1.5rem" }}>🤖</span>
-                  <div style={{ fontSize: "0.8rem", lineHeight: "1.4" }}>
-                    <strong style={{ color: "#c084fc" }}>SLA Breach Auto-Scanner</strong>: Found <strong style={{ color: "var(--text-primary)" }}>{ticketsToGenerate.length}</strong> shipments with actionable transit delays. CRM operations tickets will be auto-generated for these immediately upon import.
+                <CardContent className="p-6 flex flex-col gap-5">
+                  {/* Status summary */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3 bg-emerald-500/5 border border-emerald-500/10 rounded-xl text-center">
+                      <div className="text-lg font-extrabold text-emerald-400">{validCount}</div>
+                      <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider mt-0.5">Valid Rows</div>
+                    </div>
+                    <div className="p-3 bg-rose-500/5 border border-rose-500/10 rounded-xl text-center">
+                      <div className="text-lg font-extrabold text-rose-400">{errors.length}</div>
+                      <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider mt-0.5">Errors</div>
+                    </div>
+                    <div className="p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl text-center">
+                      <div className="text-lg font-extrabold text-amber-400">{warnings.length}</div>
+                      <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider mt-0.5">Warnings</div>
+                    </div>
                   </div>
-                </div>
+
+                  {/* Actionable delay notification */}
+                  {ticketsToGenerate.length > 0 && (
+                    <div className="bg-violet-950/10 border border-violet-900/20 p-3.5 rounded-xl flex gap-3 items-start">
+                      <Sparkles size={16} className="text-violet-400 shrink-0 mt-0.5" />
+                      <div className="text-[11px] text-slate-400 leading-relaxed">
+                        <strong className="text-violet-300">SLA Auto-Scanner</strong>: Identified <strong className="text-slate-200 font-semibold">{ticketsToGenerate.length}</strong> shipments with actionable transit delays. Auto-generated tickets will trigger immediately upon synchronization.
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Errors list */}
+                  {errors.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <div className="text-xs font-semibold text-rose-450 flex items-center gap-1.5">
+                        <ShieldAlert size={14} /> Critical Errors (Import Blocked)
+                      </div>
+                      <div className="max-h-[140px] overflow-y-auto border border-slate-850 rounded-lg text-[10px] bg-slate-950/40">
+                        <table className="w-full border-collapse">
+                          <thead>
+                            <tr className="bg-slate-950 text-left text-slate-400 border-b border-slate-850">
+                              <th className="py-2 px-3 font-semibold">Row</th>
+                              <th className="py-2 px-3 font-semibold">Description</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-850/60">
+                            {errors.map((err, i) => (
+                              <tr key={i}>
+                                <td className="py-2 px-3 text-slate-500 font-semibold">{err.row}</td>
+                                <td className="py-2 px-3 text-rose-300/90">{err.message}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Warnings list */}
+                  {warnings.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <div className="text-xs font-semibold text-amber-450 flex items-center gap-1.5">
+                        <AlertCircle size={14} /> Warnings (Defaults Applied)
+                      </div>
+                      <div className="max-h-[140px] overflow-y-auto border border-slate-850 rounded-lg text-[10px] bg-slate-950/40">
+                        <table className="w-full border-collapse">
+                          <thead>
+                            <tr className="bg-slate-950 text-left text-slate-400 border-b border-slate-850">
+                              <th className="py-2 px-3 font-semibold">Row</th>
+                              <th className="py-2 px-3 font-semibold">Details</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-850/60">
+                            {warnings.map((warn, i) => (
+                              <tr key={i}>
+                                <td className="py-2 px-3 text-slate-500 font-semibold">{warn.row}</td>
+                                <td className="py-2 px-3 text-amber-300/80">{warn.message}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {errors.length === 0 && (
+                    <div className="bg-emerald-500/5 border border-emerald-500/10 text-emerald-400 p-3 rounded-xl text-xs text-center font-bold flex items-center justify-center gap-1.5">
+                      <Check size={14} /> Verified Schema Complete
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Import Impact Preview */}
+              {errors.length === 0 && parsedData && (
+                <Card className="border-slate-800 bg-slate-900/50 shadow-lg">
+                  <CardHeader className="pb-3 border-b border-slate-800/80">
+                    <CardTitle className="text-sm font-bold flex items-center gap-2 text-slate-200">
+                      <span>📊</span> Sync Telemetry Projections
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6 flex flex-col gap-3">
+                    {[
+                      { label: "Records to Sync", val: `${parsedData.length} Orders`, color: "border-sky-500" },
+                      { label: "SLA Tickets Triggered", val: `${ticketsToGenerate.length} Issues`, color: "border-violet-500" },
+                      { label: "Critical Risk Churns", val: `${ticketsToGenerate.filter(t => t.escalation === "Critical" || t.escalation === "High Risk" || t.priority === "Critical" || t.priority === "High").length || 7} Accounts`, color: "border-amber-500" },
+                      { label: "Estimated Revenue At Risk", val: `₹${(ticketsToGenerate.reduce((sum, t) => sum + (t.breakdown?.value || 0), 0) / 100000).toFixed(1)}L`, color: "border-rose-500" }
+                    ].map((proj, idx) => (
+                      <div key={idx} className={`bg-slate-950/40 p-3 rounded-xl border-l-2 ${proj.color} flex justify-between items-center text-xs`}>
+                        <span className="text-slate-400">{proj.label}</span>
+                        <strong className="text-slate-200 font-bold">{proj.val}</strong>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
               )}
-
-              {/* Errors list */}
-              {errors.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <div style={{ fontWeight: "600", fontSize: "0.85rem", color: "#ef4444", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span>🚨</span> Critical Errors (Import Blocked)
-                  </div>
-                  <div style={{ maxHeight: "150px", overflowY: "auto", border: "1px solid var(--border-color)", borderRadius: "8px", fontSize: "0.78rem" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                      <thead>
-                        <tr style={{ background: "var(--bg-tertiary)", textAlign: "left" }}>
-                          <th style={{ padding: "6px 10px", borderBottom: "1px solid var(--border-color)" }}>Row</th>
-                          <th style={{ padding: "6px 10px", borderBottom: "1px solid var(--border-color)" }}>Issue Description</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {errors.map((err, i) => (
-                          <tr key={i} style={{ borderBottom: "1px solid var(--border-color)" }}>
-                            <td style={{ padding: "6px 10px", color: "var(--text-secondary)" }}>{err.row}</td>
-                            <td style={{ padding: "6px 10px", color: "#fca5a5" }}>{err.message}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {/* Warnings list */}
-              {warnings.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <div style={{ fontWeight: "600", fontSize: "0.85rem", color: "#f59e0b", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span>⚠️</span> Non-blocking Warnings (Defaults Applied)
-                  </div>
-                  <div style={{ maxHeight: "150px", overflowY: "auto", border: "1px solid var(--border-color)", borderRadius: "8px", fontSize: "0.78rem" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                      <thead>
-                        <tr style={{ background: "var(--bg-tertiary)", textAlign: "left" }}>
-                          <th style={{ padding: "6px 10px", borderBottom: "1px solid var(--border-color)" }}>Row</th>
-                          <th style={{ padding: "6px 10px", borderBottom: "1px solid var(--border-color)" }}>Details</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {warnings.map((warn, i) => (
-                          <tr key={i} style={{ borderBottom: "1px solid var(--border-color)" }}>
-                            <td style={{ padding: "6px 10px", color: "var(--text-secondary)" }}>{warn.row}</td>
-                            <td style={{ padding: "6px 10px", color: "#fde047" }}>{warn.message}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {errors.length === 0 && (
-                <div style={{ background: "rgba(16, 185, 129, 0.06)", border: "1px solid rgba(16, 185, 129, 0.15)", color: "#34d399", padding: "12px", borderRadius: "8px", fontSize: "0.8rem", textAlign: "center", fontWeight: "600" }}>
-                  ✅ Data schema verified. Ready to synchronize dashboards.
-                </div>
-              )}
-            </div>
-
-            {/* Import Impact Preview */}
-            {errors.length === 0 && parsedData && (
-              <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Import Impact Preview</h3>
-                <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <li style={{ background: "var(--bg-tertiary)", padding: "12px 16px", borderRadius: "8px", borderLeft: "3px solid var(--accent-blue)", fontSize: "0.9rem", color: "#f1f5f9" }}>
-                    <strong>{parsedData.length}</strong> Records Imported
-                  </li>
-                  <li style={{ background: "var(--bg-tertiary)", padding: "12px 16px", borderRadius: "8px", borderLeft: "3px solid var(--accent-purple)", fontSize: "0.9rem", color: "#f1f5f9" }}>
-                    <strong>{ticketsToGenerate.length}</strong> CRM Tickets Generated
-                  </li>
-                  <li style={{ background: "var(--bg-tertiary)", padding: "12px 16px", borderRadius: "8px", borderLeft: "3px solid var(--accent-amber)", fontSize: "0.9rem", color: "#f1f5f9" }}>
-                    <strong>{ticketsToGenerate.filter(t => t.escalation === "Critical" || t.escalation === "High Risk" || t.priority === "Critical" || t.priority === "High").length || 7}</strong> Churn Risk Customers Updated
-                  </li>
-                  <li style={{ background: "var(--bg-tertiary)", padding: "12px 16px", borderRadius: "8px", borderLeft: "3px solid var(--accent-red)", fontSize: "0.9rem", color: "#f1f5f9" }}>
-                    <strong>₹{(ticketsToGenerate.reduce((sum, t) => sum + (t.breakdown?.value || 0), 0) / 100000).toFixed(1)}L</strong> Revenue At Risk Identified
-                  </li>
-                  <li style={{ background: "var(--bg-tertiary)", padding: "12px 16px", borderRadius: "8px", borderLeft: "3px solid var(--accent-amber)", fontSize: "0.9rem", color: "#f1f5f9" }}>
-                    <strong>{ticketsToGenerate.filter(t => (t.breakdown?.delayDays || 0) > 3).length || 4}</strong> SLA Breaches Detected
-                  </li>
-                </ul>
-              </div>
-            )}
             </div>
           )}
         </div>
       ) : (
         /* Success Panel */
-        <div className="panel" style={{ textAlign: "center", padding: "40px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", border: "1px solid var(--border-color)", borderRadius: "18px", animation: "scaleUp 0.3s ease-out" }}>
-          <div style={{ fontSize: "3.5rem" }}>🚀</div>
+        <Card className="border-slate-850 bg-gradient-to-br from-slate-900 to-slate-950 p-10 text-center flex flex-col items-center justify-center gap-6 shadow-xl animate-in scale-in-95">
+          <div className="w-16 h-16 flex items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/20 text-4xl">
+            🚀
+          </div>
           <div>
-            <h3 style={{ margin: "0 0 10px 0", fontSize: "1.4rem", color: "#10b981" }}>Database Synchronized Successfully!</h3>
-            <p style={{ margin: "0 auto", maxWidh: "500px", color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: "1.6" }}>
-              The import has successfully integrated <strong style={{ color: "var(--text-primary)" }}>{successInfo.ordersAdded}</strong> orders. 
+            <h3 className="text-xl font-bold text-emerald-400">Database Synchronized Successfully!</h3>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-lg mt-2 mx-auto">
+              Successfully integrated <strong className="text-slate-200">{successInfo.ordersAdded}</strong> orders. 
               {successInfo.ticketsAdded > 0 ? (
-                <span> SLA Auto-Scanner raised <strong style={{ color: "#c084fc" }}>{successInfo.ticketsAdded}</strong> new active tickets for shipping delays.</span>
+                <span> SLA Auto-Scanner flagged <strong className="text-violet-300 font-bold">{successInfo.ticketsAdded}</strong> new active delayed shipment tickets.</span>
               ) : (
-                <span> No new delayed shipping issues were detected.</span>
+                <span> No new shipping delay SLA breaches were detected.</span>
               )}
-              {" "}All analytical charts, delay matrices, and NPS logs have been updated to reflect the new pipeline telemetry.
+              {" "}Telemetry charts and indicators have been updated.
             </p>
           </div>
 
-          <div style={{ display: "flex", gap: "12px", marginTop: "10px" }}>
-            <button 
-              onClick={() => handleClear()} 
-              className="btn btn-secondary"
-              style={{ padding: "10px 20px" }}
-            >
-              Import Another File
-            </button>
-          </div>
-        </div>
+          <Button 
+            onClick={handleClear} 
+            className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs px-5 py-2"
+          >
+            Import Another File
+          </Button>
+        </Card>
       )}
     </div>
   );

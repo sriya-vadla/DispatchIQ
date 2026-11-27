@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { isActionableDelay } from "../utils/delayHelpers";
+import { Play, Plus, Trash2, Zap, ToggleLeft, ToggleRight, Check, AlertCircle } from "lucide-react";
+import { Button } from "./ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
 
 export default function WorkflowAutomation({ 
   orders = [], 
@@ -9,6 +13,7 @@ export default function WorkflowAutomation({
   highlightTarget = ""
 }) {
   const [showAllLogs, setShowAllLogs] = useState(false);
+  
   // Existing default rules
   const [rules, setRules] = useState(() => {
     const saved = localStorage.getItem("crm_workflow_rules");
@@ -125,249 +130,251 @@ export default function WorkflowAutomation({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "25px" }}>
+    <div className="flex flex-col gap-6">
       {showToast && (
-        <div style={{
-          position: "fixed",
-          bottom: "30px",
-          right: "30px",
-          backgroundColor: "#10b981",
-          color: "var(--text-primary)",
-          padding: "12px 24px",
-          borderRadius: "8px",
-          boxShadow: "0 10px 25px rgba(16, 185, 129, 0.3)",
-          fontWeight: "700",
-          zIndex: 1000,
-          animation: "fadeIn 0.3s ease-out"
-        }}>
-          ✅ {toastMessage}
+        <div className="fixed bottom-8 right-8 bg-emerald-500 text-slate-950 px-6 py-3.5 rounded-xl shadow-xl shadow-emerald-950/20 font-bold z-50 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-5">
+          <Check size={18} />
+          <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Automation Statistics Summary */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "15px" }}>
-        <div className="panel" style={{ padding: "16px", textAlign: "center", background: "rgba(59, 130, 246, 0.05)", border: "1px solid rgba(59, 130, 246, 0.15)", borderRadius: "12px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#60a5fa" }}>12</div>
-          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "600", marginTop: "4px" }}>Active Rules</div>
-        </div>
-        <div className="panel" style={{ padding: "16px", textAlign: "center", background: "rgba(139, 92, 246, 0.05)", border: "1px solid rgba(139, 92, 246, 0.15)", borderRadius: "12px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#c084fc" }}>48</div>
-          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "600", marginTop: "4px" }}>Triggered Today</div>
-        </div>
-        <div className="panel" style={{ padding: "16px", textAlign: "center", background: "rgba(245, 158, 11, 0.05)", border: "1px solid rgba(245, 158, 11, 0.15)", borderRadius: "12px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#fbbf24" }}>16</div>
-          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "600", marginTop: "4px" }}>Tickets Created</div>
-        </div>
-        <div className="panel" style={{ padding: "16px", textAlign: "center", background: "rgba(239, 68, 68, 0.05)", border: "1px solid rgba(239, 68, 68, 0.15)", borderRadius: "12px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#f87171" }}>8</div>
-          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "600", marginTop: "4px" }}>Outreach Events</div>
-        </div>
-        <div className="panel" style={{ padding: "16px", textAlign: "center", background: "rgba(16, 185, 129, 0.05)", border: "1px solid rgba(16, 185, 129, 0.15)", borderRadius: "12px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#34d399" }}>98%</div>
-          <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "600", marginTop: "4px" }}>Success Rate</div>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        {[
+          { label: "Active Rules", val: rules.length + 8, color: "text-blue-400", bg: "bg-blue-500/5 border-blue-500/10" },
+          { label: "Triggered Today", val: 48, color: "text-violet-400", bg: "bg-violet-500/5 border-violet-500/10" },
+          { label: "Tickets Created", val: 16, color: "text-amber-400", bg: "bg-amber-500/5 border-amber-500/10" },
+          { label: "Outreach Events", val: 8, color: "text-rose-400", bg: "bg-rose-500/5 border-rose-500/10" },
+          { label: "Success Rate", val: "98%", color: "text-emerald-400", bg: "bg-emerald-500/5 border-emerald-500/10" }
+        ].map((item, idx) => (
+          <div key={idx} className={`p-4 text-center rounded-xl border ${item.bg}`}>
+            <div className={`text-2xl font-extrabold tracking-tight ${item.color}`}>{item.val}</div>
+            <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mt-1">{item.label}</div>
+          </div>
+        ))}
       </div>
 
       {/* Main Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: "20px" }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Active Rules List */}
-        <div id="workflow-automation-rules" className="panel" style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+        <Card className="lg:col-span-2 border-slate-800 bg-slate-900/50 shadow-lg">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800/80">
             <div>
-              <h2 style={{ margin: 0, border: "none", padding: 0 }}>🤖 Active Automation Workflows</h2>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: "4px 0 0 0" }}>
+              <CardTitle className="text-lg font-bold flex items-center gap-2 text-slate-100">
+                <span>🤖</span> Active Automation Workflows
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-400 mt-1">
                 Define conditional actions to execute automatically when specific operational event parameters are met.
-              </p>
+              </CardDescription>
             </div>
-            <button 
-              className="btn btn-primary"
+            <Button 
               onClick={handleRunSimulation}
-              style={{ display: "flex", alignItems: "center", gap: "6px", backgroundColor: "#8b5cf6", border: "none", color: "var(--text-primary)", cursor: "pointer", fontWeight: "700", padding: "10px 16px", borderRadius: "8px" }}
+              size="sm"
+              className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs gap-1.5 self-start sm:self-auto"
             >
-              ⚡ Run Workflows Now
-            </button>
-          </div>
+              <Zap size={14} />
+              Run Workflows Now
+            </Button>
+          </CardHeader>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px" }}>
-            {rules.map(rule => (
-              <div 
-                key={rule.id}
-                className={rule.id === highlightRuleId ? "highlight-pulse-green" : ""}
-                style={{ 
-                  display: "flex", 
-                  justifyContent: "space-between", 
-                  alignItems: "center", 
-                  padding: "16px", 
-                  borderRadius: "12px", 
-                  border: "1px solid var(--border-color)",
-                  background: rule.active ? "linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, var(--bg-tertiary) 100%)" : "rgba(30, 41, 59, 0.1)",
-                  opacity: rule.active ? 1 : 0.6
-                }}
-              >
-                <div>
-                  <div style={{ marginBottom: "10px" }}>
-                    <span className="badge" style={{ backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid var(--border-color)", fontSize: "0.7rem", color: "var(--text-secondary)" }}>
-                      {rule.category || "General"}
-                    </span>
+          <CardContent className="p-6 flex flex-col gap-4">
+            {rules.map(rule => {
+              const isHighlighted = rule.id === highlightRuleId;
+              return (
+                <div 
+                  key={rule.id}
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border transition-all ${
+                    isHighlighted 
+                      ? "border-emerald-500 bg-emerald-950/20 shadow-md shadow-emerald-950/15" 
+                      : rule.active 
+                        ? "border-slate-800 bg-slate-950/40" 
+                        : "border-slate-850 bg-slate-950/10 opacity-50"
+                  }`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="mb-2">
+                      <Badge variant="outline" className="text-[10px] bg-slate-900 border-slate-800 text-slate-400 px-2 py-0.5">
+                        {rule.category || "General"}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center flex-wrap gap-2 text-sm">
+                      <Badge variant="purple" className="text-[10px] px-1.5 py-0">IF</Badge>
+                      <strong className="text-slate-100 font-semibold">{rule.trigger}</strong>
+                    </div>
+                    <div className="flex items-center flex-wrap gap-2 text-xs mt-2.5">
+                      <Badge variant="success" className="text-[10px] px-1.5 py-0">THEN</Badge>
+                      <span className="text-slate-400">{rule.action}</span>
+                    </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span className="badge" style={{ backgroundColor: "rgba(139, 92, 246, 0.15)", color: "#a78bfa" }}>IF</span>
-                    <strong style={{ color: "#e2e8f0" }}>{rule.trigger}</strong>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px" }}>
-                    <span className="badge" style={{ backgroundColor: "rgba(16, 185, 129, 0.15)", color: "#34d399" }}>THEN</span>
-                    <span style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>{rule.action}</span>
+
+                  <div className="flex items-center justify-end gap-4 border-t sm:border-t-0 border-slate-800 pt-3 sm:pt-0">
+                    <button 
+                      onClick={() => handleToggleRule(rule.id)}
+                      className="text-slate-400 hover:text-slate-200 transition-colors focus:outline-none"
+                    >
+                      {rule.active ? (
+                        <ToggleRight className="text-violet-500 w-9 h-9" />
+                      ) : (
+                        <ToggleLeft className="text-slate-600 w-9 h-9" />
+                      )}
+                    </button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => handleDeleteRule(rule.id)}
+                      className="text-slate-500 hover:text-rose-400 hover:bg-rose-950/20 w-8 h-8 rounded-lg"
+                    >
+                      <Trash2 size={15} />
+                    </Button>
                   </div>
                 </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
-                  <label className="switch" style={{ position: "relative", display: "inline-block", width: "40px", height: "20px" }}>
-                    <input 
-                      type="checkbox" 
-                      checked={rule.active} 
-                      onChange={() => handleToggleRule(rule.id)}
-                      style={{ opacity: 0, width: 0, height: 0 }}
-                    />
-                    <span style={{
-                      position: "absolute", cursor: "pointer", top: 0, left: 0, right: 0, bottom: 0,
-                      backgroundColor: rule.active ? "#8b5cf6" : "#475569",
-                      transition: "0.4s", borderRadius: "20px"
-                    }}>
-                      <span style={{
-                        position: "absolute", content: '""', height: "14px", width: "14px", left: rule.active ? "22px" : "3px", bottom: "3px",
-                        backgroundColor: "white", transition: "0.4s", borderRadius: "50%"
-                      }} />
-                    </span>
-                  </label>
-                  <button 
-                    onClick={() => handleDeleteRule(rule.id)}
-                    style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", fontSize: "1.1rem" }}
-                  >
-                    🗑️
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+              );
+            })}
+          </CardContent>
+        </Card>
 
         {/* Rule Builder Form */}
-        <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-          <h2>➕ Create Custom Workflow Rule</h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: 0 }}>
-            Configure condition logic triggers and associate target resolution responses.
-          </p>
+        <Card className="border-slate-800 bg-slate-900/50 shadow-lg h-fit">
+          <CardHeader className="pb-4 border-b border-slate-800/80">
+            <CardTitle className="text-lg font-bold flex items-center gap-2 text-slate-100">
+              <span>➕</span> Create Custom Rule
+            </CardTitle>
+            <CardDescription className="text-xs text-slate-400 mt-1">
+              Configure condition logic triggers and associate target resolution responses.
+            </CardDescription>
+          </CardHeader>
 
-          <form onSubmit={handleAddRule} style={{ display: "flex", flexDirection: "column", gap: "15px", marginTop: "10px" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ color: "var(--text-secondary)", fontWeight: "600", fontSize: "0.85rem" }}>Trigger Condition (IF)</label>
-              <select 
-                value={newTrigger} 
-                onChange={(e) => setNewTrigger(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-color)", color: "var(--text-primary)" }}
-              >
-                <option value="Delay > 3 Days">Delay exceeds 3 Days</option>
-                <option value="Delay > 5 Days">Delay exceeds 5 Days</option>
-                <option value="Delay > 7 Days">Delay exceeds 7 Days</option>
-                <option value="CSAT < 2.0">CSAT Score falls below 2.0</option>
-                <option value="CSAT < 3.0">CSAT Score falls below 3.0</option>
-                <option value="Order Value > ₹50,000">Order Value exceeds ₹50,000</option>
-              </select>
-            </div>
+          <CardContent className="p-6">
+            <form onSubmit={handleAddRule} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Trigger Condition (IF)</label>
+                <select 
+                  value={newTrigger} 
+                  onChange={(e) => setNewTrigger(e.target.value)}
+                  className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
+                >
+                  <option value="Delay > 3 Days">Delay exceeds 3 Days</option>
+                  <option value="Delay > 5 Days">Delay exceeds 5 Days</option>
+                  <option value="Delay > 7 Days">Delay exceeds 7 Days</option>
+                  <option value="CSAT < 2.0">CSAT Score falls below 2.0</option>
+                  <option value="CSAT < 3.0">CSAT Score falls below 3.0</option>
+                  <option value="Order Value > ₹50,000">Order Value exceeds ₹50,000</option>
+                </select>
+              </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ color: "var(--text-secondary)", fontWeight: "600", fontSize: "0.85rem" }}>Resolution Action (THEN)</label>
-              <select 
-                value={newAction} 
-                onChange={(e) => setNewAction(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-color)", color: "var(--text-primary)" }}
-              >
-                <option value="Create Support Ticket">Auto-create Support Ticket</option>
-                <option value="Trigger Customer Outreach Alert">Trigger Retention Outreach Notification</option>
-                <option value="Flag for Executive Compensation Review">Flag for Compensation Refund Review</option>
-                <option value="Escalate to VIP Support">Assign to VIP Priority Support</option>
-                <option value="Blacklist Carrier Route">Flag Courier Route SLA Breach</option>
-                <option value="Customer Outreach (Email)">Customer Outreach (Email)</option>
-                <option value="Customer Outreach (SMS)">Customer Outreach (SMS)</option>
-                <option value="Courier Escalation (WhatsApp)">Courier Escalation (WhatsApp)</option>
-              </select>
-            </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Resolution Action (THEN)</label>
+                <select 
+                  value={newAction} 
+                  onChange={(e) => setNewAction(e.target.value)}
+                  className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
+                >
+                  <option value="Create Support Ticket">Auto-create Support Ticket</option>
+                  <option value="Trigger Customer Outreach Alert">Trigger Retention Outreach Notification</option>
+                  <option value="Flag for Executive Compensation Review">Flag for Compensation Refund Review</option>
+                  <option value="Escalate to VIP Support">Assign to VIP Priority Support</option>
+                  <option value="Blacklist Carrier Route">Flag Courier Route SLA Breach</option>
+                  <option value="Customer Outreach (Email)">Customer Outreach (Email)</option>
+                  <option value="Customer Outreach (SMS)">Customer Outreach (SMS)</option>
+                  <option value="Courier Escalation (WhatsApp)">Courier Escalation (WhatsApp)</option>
+                </select>
+              </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ color: "var(--text-secondary)", fontWeight: "600", fontSize: "0.85rem" }}>Workflow Category</label>
-              <select 
-                value={newCategory} 
-                onChange={(e) => setNewCategory(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-color)", color: "var(--text-primary)" }}
-              >
-                <option value="CRM">CRM</option>
-                <option value="Retention">Retention</option>
-                <option value="Logistics">Logistics</option>
-                <option value="Customer Experience">Customer Experience</option>
-              </select>
-            </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-slate-300">Workflow Category</label>
+                <select 
+                  value={newCategory} 
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  className="bg-slate-950 border border-slate-850 text-slate-200 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500 w-full"
+                >
+                  <option value="CRM">CRM</option>
+                  <option value="Retention">Retention</option>
+                  <option value="Logistics">Logistics</option>
+                  <option value="Customer Experience">Customer Experience</option>
+                </select>
+              </div>
 
-            <button type="submit" className="btn btn-login-submit" style={{ marginTop: "10px", padding: "12px", width: "100%" }}>
-              Save Automation Rule
-            </button>
-          </form>
-        </div>
+              <Button type="submit" className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs mt-2 w-full py-2.5">
+                Save Automation Rule
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Triggered Logs History */}
-      <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-        <h2>📝 Recent Automations Triggered</h2>
-        <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: 0 }}>
-          Telemetry log detailing instances where automated rules triggered system corrections.
-        </p>
+      <Card className="border-slate-800 bg-slate-900/50 shadow-lg">
+        <CardHeader className="pb-4 border-b border-slate-800/80">
+          <CardTitle className="text-lg font-bold flex items-center gap-2 text-slate-100">
+            <span>📝</span> Recent Automations Triggered
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-400 mt-1">
+            Telemetry log detailing instances where automated rules triggered system corrections.
+          </CardDescription>
+        </CardHeader>
 
-        <div className="table-wrapper">
-          <table className="crm-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Rule Triggered</th>
-                <th>Target Shipment</th>
-                <th>Executed Action Result</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(showAllLogs ? automationLogs : automationLogs.slice(0, 10)).map(log => {
-                const isHighlighted = highlightTarget && log.target.toLowerCase().includes(highlightTarget.toLowerCase());
-                const highlightClass = isHighlighted ? "highlight-pulse-green" : "";
-                return (
-                  <tr key={log.id} className={highlightClass}>
-                  <td style={{ color: "var(--text-secondary)" }}>{log.timestamp}</td>
-                  <td><strong style={{ color: "#a78bfa" }}>{log.rule}</strong></td>
-                  <td style={{ fontWeight: "700", color: "#f1f5f9" }}>{log.target}</td>
-                  <td>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      {log.result}
-                      {log.channel === "Email" && <span className="badge" style={{ background: "rgba(59, 130, 246, 0.15)", color: "#60a5fa" }}>Email</span>}
-                      {log.channel === "WhatsApp" && <span className="badge" style={{ background: "rgba(16, 185, 129, 0.15)", color: "#34d399" }}>WhatsApp</span>}
-                      {log.channel === "SMS" && <span className="badge" style={{ background: "rgba(245, 158, 11, 0.15)", color: "#fbbf24" }}>SMS</span>}
-                    </div>
-                  </td>
-                  <td>
-                    <span className="badge badge-green">Success</span>
-                  </td>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-slate-300">
+              <thead>
+                <tr className="border-b border-slate-800 text-left text-slate-400 font-semibold bg-slate-950/20">
+                  <th className="p-4">Timestamp</th>
+                  <th className="p-4">Rule Triggered</th>
+                  <th className="p-4">Target Shipment</th>
+                  <th className="p-4">Executed Action Result</th>
+                  <th className="p-4">Status</th>
                 </tr>
-              )})}
-            </tbody>
-          </table>
-        </div>
-        {automationLogs.length > 10 && (
-          <button className="view-all-btn" onClick={() => setShowAllLogs(p => !p)}>
-            {showAllLogs ? (
-              <><span>▲</span> Show Top 10 Only</>
-            ) : (
-              <><span>▼</span> View All {automationLogs.length} Triggered Automations</>
-            )}
-          </button>
-        )}
-      </div>
+              </thead>
+              <tbody className="divide-y divide-slate-800/50">
+                {(showAllLogs ? automationLogs : automationLogs.slice(0, 10)).map(log => {
+                  const isHighlighted = highlightTarget && log.target.toLowerCase().includes(highlightTarget.toLowerCase());
+                  return (
+                    <tr 
+                      key={log.id} 
+                      className={`transition-colors hover:bg-slate-800/30 ${
+                        isHighlighted ? "bg-emerald-950/15 border-l-2 border-l-emerald-500" : ""
+                      }`}
+                    >
+                      <td className="p-4 text-slate-400">{log.timestamp}</td>
+                      <td className="p-4 font-bold text-violet-400">{log.rule}</td>
+                      <td className="p-4 font-bold text-slate-200">{log.target}</td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-slate-300">{log.result}</span>
+                          {log.channel === "Email" && <Badge variant="blue" className="text-[9px] px-1 py-0 font-medium">Email</Badge>}
+                          {log.channel === "WhatsApp" && <Badge variant="success" className="text-[9px] px-1 py-0 font-medium">WhatsApp</Badge>}
+                          {log.channel === "SMS" && <Badge variant="warning" className="text-[9px] px-1 py-0 font-medium">SMS</Badge>}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <Badge variant="success" className="text-[9px] px-1.5 py-0 font-bold uppercase tracking-wider">Success</Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          
+          {automationLogs.length > 10 && (
+            <div className="p-4 border-t border-slate-800/80 flex justify-center bg-slate-950/10">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowAllLogs(p => !p)}
+                className="text-xs text-slate-400 hover:text-slate-200"
+              >
+                {showAllLogs ? (
+                  <>▲ Show Top 10 Only</>
+                ) : (
+                  <>▼ View All {automationLogs.length} Triggered Automations</>
+                )}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
