@@ -16,7 +16,7 @@ from apps.database import Base
 class EmployeeActivity(Base):
     __tablename__ = "employee_activity"
 
-    activity_id = Column(Integer, primary_key=True, index=True)
+    activity_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

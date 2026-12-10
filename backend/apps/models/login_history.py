@@ -7,8 +7,13 @@ from apps.database import Base
 class LoginHistory(Base):
     __tablename__ = "login_history"
 
-    login_id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.user_id", ondelete="CASCADE"))
+    login_id = Column(Integer, primary_key=True)
+    user_id = Column(
+    Integer,
+    ForeignKey("users.user_id", ondelete="CASCADE"),
+    nullable=False,
+)
+    
     login_time = Column(DateTime, server_default=func.now())
     logout_time = Column(DateTime)
     ip_address = Column(String(50))

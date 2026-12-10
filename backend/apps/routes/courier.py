@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from apps.database import get_db
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 from apps.models.courier import Courier
 from apps.models.user import User
 from apps.schemas.courier import (
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/couriers", tags=["Couriers"])
 def create_courier(
     data: CourierCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     courier = Courier(
         **data.model_dump(),
@@ -40,7 +40,7 @@ def get_couriers(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     query = db.query(Courier).filter(
         Courier.company_id == current_user.company_id
@@ -63,7 +63,7 @@ def get_couriers(
 def get_courier(
     courier_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     courier = db.query(Courier).filter(
         Courier.courier_id == courier_id,
@@ -84,7 +84,7 @@ def update_courier(
     courier_id: int,
     data: CourierUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     courier = db.query(Courier).filter(
         Courier.courier_id == courier_id,
@@ -118,7 +118,7 @@ def update_courier(
 def deactivate_courier(
     courier_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     courier = db.query(Courier).filter(
         Courier.courier_id == courier_id,

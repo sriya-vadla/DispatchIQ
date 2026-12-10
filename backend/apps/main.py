@@ -1,21 +1,31 @@
 
+
+import logging
+
 from fastapi import FastAPI
-from sqlalchemy import text
-from apps.routes.customer import router as customer_router
-from apps.database import engine
-from apps.routes.product import router as product_router
-from apps.routes.auth import router as auth_router
 from fastapi.middleware.cors import CORSMiddleware
-from apps.routes.order import router as order_router
-from apps.routes.shipment import router as shipment_router
+from sqlalchemy import text
+
+from apps.database import engine
+from apps.routes.auth import router as auth_router, platform_router
+from apps.routes.company import (
+    router as company_router,
+    platform_router as platform_company_router,
+)
 from apps.routes.courier import router as courier_router
+from apps.routes.customer import router as customer_router
+from apps.routes.order import router as order_router
+from apps.routes.product import router as product_router
 from apps.routes.region import router as region_router
+from apps.routes.shipment import router as shipment_router
+
 
 app = FastAPI(
     title="DispatchIQ API",
     description="Backend API for the DispatchIQ Dispatch Management System",
     version="1.0.0"
 )
+logger = logging.getLogger(__name__)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -29,10 +39,13 @@ app.add_middleware(
 app.include_router(customer_router)
 app.include_router(product_router)
 app.include_router(auth_router)
+app.include_router(platform_router)
 app.include_router(order_router)
 app.include_router(shipment_router)
 app.include_router(courier_router)
 app.include_router(region_router)
+app.include_router(company_router)
+app.include_router(platform_company_router)
 
 @app.get("/")
 def home():
@@ -62,8 +75,9 @@ def database_health():
             "message": "Database connection successful"
         }
 
-    except Exception as error:
+    except Exception:
+        logger.exception("Database health check failed")
         return {
             "status": "Error",
-            "message": str(error)
+            "message": "Database connection unavailable"
         }

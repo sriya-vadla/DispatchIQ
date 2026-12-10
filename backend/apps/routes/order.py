@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from apps.database import get_db
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 from apps.models.customer import Customer
 from apps.models.order import Order
 from apps.models.product import Product
@@ -83,7 +83,7 @@ def get_company_order(db: Session, order_id: int, company_id: int):
 def create_order(
     data: OrderCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     company_id = current_user.company_id
 
@@ -128,7 +128,7 @@ def get_orders(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     query = db.query(Order).filter(
         Order.company_id == current_user.company_id
@@ -151,7 +151,7 @@ def get_orders(
 def get_order(
     order_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     return get_company_order(
         db,
@@ -165,7 +165,7 @@ def update_order(
     order_id: int,
     data: OrderUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     company_id = current_user.company_id
 
@@ -234,7 +234,7 @@ def update_order(
 def cancel_order(
     order_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     order = get_company_order(
         db,

@@ -24,6 +24,10 @@ export default function Landing() {
     window.location.href = "/login";
   };
 
+  const navigateToRegistration = () => {
+    window.location.href = "/register-company";
+  };
+
   const features = [
     {
       icon: <BrainCircuit size={22} />,
@@ -113,7 +117,7 @@ export default function Landing() {
 
           <button
             className="landing-btn landing-btn-primary"
-            onClick={navigateToLogin}
+            onClick={navigateToRegistration}
           >
             Get started <ArrowUpRight size={16} />
           </button>

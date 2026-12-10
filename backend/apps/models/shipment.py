@@ -18,7 +18,7 @@ from apps.database import Base
 class Shipment(Base):
     __tablename__ = "shipments"
 
-    shipment_id = Column(Integer, primary_key=True, index=True)
+    shipment_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

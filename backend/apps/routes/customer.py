@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+
 from apps.database import get_db
 from apps.models.customer import Customer
 from apps.models.user import User
@@ -10,7 +11,7 @@ from apps.schemas.customer import (
     CustomerUpdate,
     CustomerResponse,
 )
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/customers", tags=["Customers"])
 def create_customer(
     data: CustomerCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("customers:write")),
 ):
     company_id = current_user.company_id
 
@@ -55,7 +56,7 @@ def get_customers(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     query = db.query(Customer).filter(
         Customer.company_id == current_user.company_id,
@@ -80,7 +81,7 @@ def get_customers(
 def get_customer(
     customer_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     customer = db.query(Customer).filter(
         Customer.customer_id == customer_id,
@@ -101,7 +102,7 @@ def update_customer(
     customer_id: int,
     data: CustomerUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("customers:write")),
 ):
     customer = db.query(Customer).filter(
         Customer.customer_id == customer_id,
@@ -143,7 +144,7 @@ def update_customer(
 def deactivate_customer(
     customer_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("customers:write")),
 ):
     customer = db.query(Customer).filter(
         Customer.customer_id == customer_id,

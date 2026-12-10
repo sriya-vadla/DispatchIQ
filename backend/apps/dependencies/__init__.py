@@ -88,3 +88,10 @@ def get_current_company_user(
         )
 
     return current_user
+    if current_user.company_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="A company account is required for this operation.",
+        )
+
+    return current_user

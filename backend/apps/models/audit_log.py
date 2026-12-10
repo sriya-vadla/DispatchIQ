@@ -16,7 +16,7 @@ from apps.database import Base
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
-    audit_id = Column(Integer, primary_key=True, index=True)
+    audit_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

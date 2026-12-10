@@ -17,7 +17,7 @@ from apps.database import Base
 class Company(Base):
     __tablename__ = "companies"
 
-    company_id = Column(Integer, primary_key=True, index=True)
+    company_id = Column(Integer, primary_key=True)
 
     company_name = Column(String(150), nullable=False)
 
@@ -49,9 +49,13 @@ class Company(Base):
     email_verified_at = Column(DateTime, nullable=True)
 
     approved_by = Column(
-        Integer,
-        ForeignKey("users.user_id"),
-        nullable=True
+         Integer,
+         ForeignKey(
+            "users.user_id",
+             use_alter=True,
+             name="companies_approved_by_fkey",
+        ),
+     nullable=True
     )
 
     approved_at = Column(DateTime, nullable=True)

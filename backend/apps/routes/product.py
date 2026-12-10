@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from apps.database import get_db
 from apps.models.product import Product
 from apps.models.user import User
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 from apps.schemas.product import (
     ProductCreate,
     ProductUpdate,
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/products", tags=["Products"])
 def create_product(
     data: ProductCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user)
+    current_user: User = Depends(require_permission("operations:write"))
 ):
     if data.sku:
         existing = db.query(Product).filter(
@@ -51,7 +51,7 @@ def get_products(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user)
+    current_user: User = Depends(require_permission("operations:read"))
 ):
     query = db.query(Product).filter(
         Product.company_id == current_user.company_id,
@@ -74,7 +74,7 @@ def get_products(
 def get_product(
     product_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user)
+    current_user: User = Depends(require_permission("operations:read"))
 ):
     product = db.query(Product).filter(
         Product.product_id == product_id,
@@ -92,7 +92,7 @@ def update_product(
     product_id: int,
     data: ProductUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user)
+    current_user: User = Depends(require_permission("operations:write"))
 ):
     product = db.query(Product).filter(
         Product.product_id == product_id,
@@ -136,7 +136,7 @@ def update_product(
 def deactivate_product(
     product_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user)
+    current_user: User = Depends(require_permission("operations:write"))
 ):
     product = db.query(Product).filter(
         Product.product_id == product_id,

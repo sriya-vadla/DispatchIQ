@@ -15,7 +15,7 @@ from apps.database import Base
 class ImportHistory(Base):
     __tablename__ = "import_history"
 
-    import_id = Column(Integer, primary_key=True, index=True)
+    import_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

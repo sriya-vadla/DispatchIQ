@@ -15,3 +15,4 @@ from apps.models.workflow_rule import WorkflowRule
 from apps.models.workflow_log import WorkflowLog
 from apps.models.import_history import ImportHistory
 from apps.models.company import Company
+from apps.models.company_verification_token import CompanyVerificationToken

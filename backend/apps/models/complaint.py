@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    func,
 )
 
 from apps.database import Base
@@ -15,7 +16,7 @@ from apps.database import Base
 class CustomerComplaint(Base):
     __tablename__ = "customer_complaints"
 
-    complaint_id = Column(Integer, primary_key=True, index=True)
+    complaint_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,
@@ -31,7 +32,7 @@ class CustomerComplaint(Base):
     complaint_description = Column(Text)
     priority = Column(String(20), server_default="Medium")
     complaint_status = Column(String(20), server_default="Open")
-    created_at = Column(DateTime)
+    created_at = Column(DateTime, server_default=func.now())
     resolved_at = Column(DateTime)
     assigned_to = Column(Integer)
 

@@ -1,12 +1,12 @@
 
 import secrets
 from datetime import date, datetime
-
+from fastapi import Query
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from apps.database import get_db
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 from apps.models.shipment import Shipment
 from apps.models.order import Order
 from apps.models.courier import Courier
@@ -84,7 +84,7 @@ def validate_region(db, region_id, company_id):
 def create_shipment(
     data: ShipmentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     company_id = current_user.company_id
 
@@ -147,7 +147,7 @@ def get_shipments(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     query = db.query(Shipment).filter(
         Shipment.company_id == current_user.company_id
@@ -170,7 +170,7 @@ def get_shipments(
 def track_shipment(
     tracking_number: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     shipment = db.query(Shipment).filter(
         Shipment.tracking_number == tracking_number,
@@ -190,7 +190,7 @@ def track_shipment(
 def get_shipment(
     shipment_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     return get_company_shipment(
         db,
@@ -204,7 +204,7 @@ def update_shipment(
     shipment_id: int,
     data: ShipmentUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     company_id = current_user.company_id
 

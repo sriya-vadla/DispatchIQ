@@ -17,7 +17,7 @@ from apps.database import Base
 class WorkflowRule(Base):
     __tablename__ = "workflow_rules"
 
-    rule_id = Column(Integer, primary_key=True, index=True)
+    rule_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

@@ -13,9 +13,9 @@ class OrderCreate(BaseModel):
 
 
 class OrderUpdate(BaseModel):
-    customer_id: Optional[int] = Field(default=None, gt=0)
-    product_id: Optional[int] = Field(default=None, gt=0)
-    quantity: Optional[int] = Field(default=None, gt=0)
+    customer_id: int = Field(default=None, gt=0)
+    product_id: int = Field(default=None, gt=0)
+    quantity: int = Field(default=None, gt=0)
     expected_delivery_date: Optional[date] = None
     priority: Optional[str] = None
     order_status: Optional[str] = None

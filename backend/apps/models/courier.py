@@ -15,7 +15,7 @@ from apps.database import Base
 class Courier(Base):
     __tablename__ = "couriers"
 
-    courier_id = Column(Integer, primary_key=True, index=True)
+    courier_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,

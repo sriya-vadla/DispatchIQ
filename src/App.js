@@ -8,6 +8,8 @@ import PrivacyPolicy from "./pages/privacypolicy";
 import CookiePolicy from "./pages/cookiepolicy";
 import CookieSettings from "./pages/cookiesettings";
 import Terms from "./pages/Terms";
+import CompanyRegistration from "./pages/CompanyRegistration";
+import VerifyCompanyEmail from "./pages/VerifyCompanyEmail";
 import "./App.css";
 
 // A session requires both the JWT and the user profile.
@@ -93,6 +95,14 @@ function App() {
     }
 
     return <Login onLogin={handleLogin} />;
+  }
+
+  if (currentPath === "/register-company") {
+    return <CompanyRegistration />;
+  }
+
+  if (currentPath === "/verify-company-email") {
+    return <VerifyCompanyEmail />;
   }
 
   // Privacy Policy page.

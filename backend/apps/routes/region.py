@@ -3,8 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from apps.database import get_db
-from apps.dependencies.auth import get_current_company_user
+from apps.dependencies.authorization import require_permission
 from apps.models.region import Region
+from apps.models.shipment import Shipment
 from apps.models.user import User
 from apps.schemas.region import (
     RegionCreate,
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/regions", tags=["Regions"])
 def create_region(
     data: RegionCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     company_id = current_user.company_id
 
@@ -52,7 +53,7 @@ def get_regions(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     query = db.query(Region).filter(
         Region.company_id == current_user.company_id
@@ -75,7 +76,7 @@ def get_regions(
 def get_region(
     region_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:read")),
 ):
     region = db.query(Region).filter(
         Region.region_id == region_id,
@@ -96,7 +97,7 @@ def update_region(
     region_id: int,
     data: RegionUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     region = db.query(Region).filter(
         Region.region_id == region_id,
@@ -137,7 +138,7 @@ def update_region(
 def delete_region(
     region_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_company_user),
+    current_user: User = Depends(require_permission("operations:write")),
 ):
     region = db.query(Region).filter(
         Region.region_id == region_id,
@@ -150,19 +151,16 @@ def delete_region(
             detail="Region not found.",
         )
 
-    linked_shipment = db.query(
-        Region.region_id
-    ).filter(
-        Region.region_id == region_id,
-        Region.company_id == current_user.company_id,
-    ).join(
-        Region,
-        isouter=True,
+    linked_shipment = db.query(Shipment.shipment_id).filter(
+        Shipment.region_id == region_id,
+        Shipment.company_id == current_user.company_id,
     ).first()
 
     if linked_shipment:
-        # The database foreign key will prevent deletion if shipments reference it.
-        pass
+        raise HTTPException(
+            status_code=409,
+            detail="Region cannot be deleted while shipments reference it.",
+        )
 
     db.delete(region)
     db.commit()

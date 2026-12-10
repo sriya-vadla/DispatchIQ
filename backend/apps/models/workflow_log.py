@@ -16,7 +16,7 @@ from apps.database import Base
 class WorkflowLog(Base):
     __tablename__ = "workflow_logs"
 
-    log_id = Column(Integer, primary_key=True, index=True)
+    log_id = Column(Integer, primary_key=True)
 
     company_id = Column(
         Integer,
