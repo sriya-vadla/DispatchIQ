@@ -1,21 +1,28 @@
 /* Premium Executive Slate-Dark Theme */
+
+/* DispatchIQ Official Brand Theme */
 :root {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --accent-blue: #3b82f6;
-  --accent-blue-hover: #2563eb;
-  --accent-amber: #f59e0b;
-  --accent-red: #ef4444;
-  --accent-green: #10b981;
-  --accent-purple: #8b5cf6;
-  --border-color: rgba(255, 255, 255, 0.08);
+  --bg-primary: #071426;
+  --bg-secondary: #10243B;
+  --bg-tertiary: #193651;
+
+  --text-primary: #F1F6FC;
+  --text-secondary: #A6B9D0;
+
+  --accent-blue: #1769E8;
+  --accent-blue-hover: #1257C8;
+  --accent-amber: #F5B942;
+  --accent-red: #F16B78;
+  --accent-green: #27D6A0;
+  --accent-purple: #16CBE5;
+
+  --border-color: rgba(115, 180, 225, 0.18);
+
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
   --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.4);
 }
+
 
 body {
   margin: 0;
@@ -2074,27 +2081,29 @@ body.light-theme .global-search-results {
    ENTERPRISE UI OVERRIDES (LINEAR / STRIPE / VERCEL INSPIRED)
    ======================================================== */
 
-:root {
   /* Deep Navy / Slate Dark Theme */
-  --bg-primary: #09090b !important;
-  --bg-secondary: #121214 !important;
-  --bg-tertiary: #18181b !important;
   
-  --text-primary: #fafafa !important;
-  --text-secondary: #a1a1aa !important;
-  
-  --accent-blue: #0070f3 !important; /* Vercel Blue */
-  --accent-blue-hover: #0050b3 !important;
-  --accent-amber: #f5a623 !important;
-  --accent-red: #e00 !important;
-  --accent-green: #00c969 !important;
-  --accent-purple: #7928ca !important;
-  
-  --border-color: rgba(255, 255, 255, 0.08) !important;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
-  
+:root {
+  --bg-primary: #071426 !important;
+  --bg-secondary: #10243B !important;
+  --bg-tertiary: #193651 !important;
+
+  --text-primary: #F1F6FC !important;
+  --text-secondary: #A6B9D0 !important;
+
+  --accent-blue: #1769E8 !important;
+  --accent-blue-hover: #1257C8 !important;
+  --accent-amber: #F5B942 !important;
+  --accent-red: #F16B78 !important;
+  --accent-green: #27D6A0 !important;
+  --accent-purple: #16CBE5 !important;
+
+  --border-color: rgba(115, 180, 225, 0.18) !important;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.25) !important;
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+
   --radius-sm: 6px !important;
   --radius-md: 8px !important;
   --radius-lg: 12px !important;
@@ -2243,4 +2252,1885 @@ table tr:hover td {
 .dashboard-container {
   background-color: var(--bg-primary) !important;
 }
+/* DispatchIQ navigation tooltips */
+.sidebar-nav .sidebar-link[title] {
+  position: relative;
+  overflow: visible !important;
+}
 
+.sidebar-nav .sidebar-link[title]::after {
+  content: attr(title);
+  position: absolute;
+
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: block;
+  width: max-content;
+  max-width: 240px;
+
+  padding: 9px 12px;
+  border-radius: 7px;
+
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  z-index: 99999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  transition: opacity 0.15s ease;
+}
+
+/* Show the label for active AND inactive navigation buttons */
+.sidebar-nav .sidebar-link[title]:hover::after,
+.sidebar-nav .sidebar-link[title]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.sidebar-nav .sidebar-link[aria-label]::after {
+  content: attr(aria-label);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #000;
+  color: #fff;
+  padding: 10px 14px;
+  border: 1px solid #e5c76b;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sidebar-nav .sidebar-link[aria-label]:hover::after,
+.sidebar-nav .sidebar-link[aria-label]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================
+   DISPATCHIQ - SIDEBAR BRAND OVERRIDE
+========================================= */
+
+.sidebar-nav {
+  background: linear-gradient(
+    180deg,
+    #0B1B30 0%,
+    #071426 100%
+  ) !important;
+
+  border-right: 1px solid rgba(115, 180, 225, 0.18) !important;
+}
+
+.sidebar-brand {
+  color: #F1F6FC !important;
+  background: none !important;
+  -webkit-text-fill-color: #F1F6FC !important;
+}
+
+.sidebar-tagline {
+  color: #16CBE5 !important;
+  letter-spacing: 1.5px !important;
+}
+
+.sidebar-menu {
+  gap: 9px !important;
+}
+
+.sidebar-link {
+  color: #A6B9D0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  transition: all 0.2s ease !important;
+}
+
+.sidebar-link:hover {
+  background: rgba(22, 105, 232, 0.10) !important;
+  color: #F1F6FC !important;
+  border-color: rgba(22, 203, 229, 0.15) !important;
+}
+
+.sidebar-link.active {
+  background: linear-gradient(
+    100deg,
+    rgba(23, 105, 232, 0.24),
+    rgba(22, 203, 229, 0.10)
+  ) !important;
+
+  border: 1px solid rgba(22, 203, 229, 0.28) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(23, 105, 232, 0.12) !important;
+}
+
+.sidebar-link.active svg {
+  stroke: #16CBE5 !important;
+}
+
+.sidebar-child-link.active {
+  color: #16CBE5 !important;
+  background: rgba(22, 203, 229, 0.09) !important;
+}
+
+.sidebar-avatar {
+  background: rgba(22, 105, 232, 0.15) !important;
+  border: 1px solid rgba(22, 203, 229, 0.3) !important;
+  color: #16CBE5 !important;
+}
+
+.sidebar-footer {
+  border-top-color: rgba(115, 180, 225, 0.18) !important;
+}
+
+.sidebar-footer .sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.sidebar-footer .sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-logout-button {
+  flex-shrink: 0;
+  color: #A6B9D0 !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+}
+
+.sidebar-logout-button:hover {
+  color: #F16B78 !important;
+  background: rgba(241, 107, 120, 0.12) !important;
+}
+
+/* =========================================
+   DISPATCHIQ AI ASSISTANT - MAGIC SPARKLE ORB
+========================================= */
+
+.dispatchiq-ai-button {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: radial-gradient(
+    circle at 35% 30%,
+    #168BFF 0%,
+    #0750D8 65%,
+    #062A80 100%
+  );
+
+  border: 2px solid #16CBE5;
+
+  box-shadow:
+    0 0 10px #16CBE5,
+    0 0 24px rgba(22, 203, 229, 0.55),
+    inset 0 0 12px rgba(255,255,255,0.2);
+
+  cursor: pointer;
+  z-index: 9999;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dispatchiq-ai-button:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 16px #16CBE5,
+    0 0 32px rgba(22, 203, 229, 0.75);
+}
+
+.dispatchiq-ai-button svg {
+  filter: drop-shadow(0 0 5px rgba(255,255,255,0.6));
+}
+.sidebar-footer .sidebar-user {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100%;
+  gap: 10px;
+}
+
+.sidebar-footer .sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-logout-button {
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 36px !important;
+  height: 36px !important;
+  color: #A6B9D0 !important;
+}
+
+.sidebar-logout-button:hover {
+  color: #F16B78 !important;
+  background: rgba(241, 107, 120, 0.12) !important;
+}
+
+/* =========================================
+   DISPATCHIQ PRIVACY POLICY - TYPOGRAPHY
+========================================= */
+
+/* Main page title */
+.dispatch-policy-page .policy-intro h1 {
+  color: #F1F6FC !important;
+  -webkit-text-fill-color: #F1F6FC !important;
+  font-size: clamp(38px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+}
+
+/* Small introduction label */
+.dispatch-policy-page .policy-eyebrow {
+  color: #16CBE5;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+/* Section headings */
+.dispatch-policy-page .policy-section-heading h2 {
+  color: #16CBE5;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+/* Subheadings */
+.dispatch-policy-page .policy-section h3 {
+  color: #55A0FF;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 22px 0 9px;
+}
+
+/* Main paragraphs */
+.dispatch-policy-page .policy-section p {
+  color: #B8C9DC;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Bullet points */
+.dispatch-policy-page .policy-section li {
+  color: #A6B9D0;
+  font-size: 14px;
+  line-height: 1.9;
+  padding-left: 5px;
+}
+
+/* Bullet colour */
+.dispatch-policy-page .policy-section li::marker {
+  color: #16CBE5;
+}
+
+/* Highlight important words */
+.dispatch-policy-page .policy-section strong {
+  color: #F1F6FC;
+  font-weight: 700;
+}
+
+/* Section divider */
+.dispatch-policy-page .policy-section-heading {
+  border-bottom: 1px solid rgba(22, 203, 229, 0.22);
+  padding-bottom: 17px;
+  margin-bottom: 20px;
+}
+
+/* Notice heading */
+.dispatch-policy-page .policy-notice strong {
+  color: #16CBE5;
+}
+
+/* Contact heading */
+.dispatch-policy-page .policy-contact h2 {
+  color: #16CBE5;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+/* Updated date */
+.dispatch-policy-page .policy-updated {
+  color: #55A0FF;
+}
+
+/* Remove decorative section icon containers */
+.dispatch-policy-page .policy-icon {
+  display: none;
+}
+
+/* ==========================================
+   DISPATCHIQ - PRIVACY POLICY DOCUMENT LAYOUT
+========================================== */
+
+.dispatch-policy-page {
+  background: #071426;
+  color: #F1F6FC;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+
+.dispatch-policy-page .policy-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(7, 20, 38, 0.96);
+  border-bottom: 1px solid rgba(115, 180, 225, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.dispatch-policy-page .policy-header-inner {
+  width: min(1240px, calc(100% - 48px));
+  min-height: 76px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dispatch-policy-page .policy-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  color: #F1F6FC;
+}
+
+.dispatch-policy-page .policy-brand svg {
+  color: #16CBE5;
+}
+
+.dispatch-policy-page .policy-accent {
+  color: #16CBE5;
+}
+
+/* PAGE WIDTH */
+
+.dispatch-policy-page .policy-main {
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 65px 0 90px;
+}
+
+/* INTRODUCTION */
+
+.dispatch-policy-page .policy-intro {
+  max-width: 850px;
+  margin-bottom: 30px;
+}
+
+.dispatch-policy-page .policy-eyebrow {
+  color: #16CBE5;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 2.5px;
+  margin-bottom: 15px;
+}
+
+.dispatch-policy-page .policy-intro h1 {
+  color: #F1F6FC !important;
+  -webkit-text-fill-color: #F1F6FC !important;
+  font-size: clamp(38px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  margin: 0 0 16px;
+}
+
+.dispatch-policy-page .policy-intro p {
+  color: #A6B9D0;
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 760px;
+  margin-bottom: 17px;
+}
+
+.dispatch-policy-page .policy-updated {
+  color: #55A0FF;
+  font-size: 12px;
+}
+
+/* DEMO NOTICE */
+
+.dispatch-policy-page .policy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 23px;
+  margin-bottom: 42px;
+  background: rgba(23, 105, 232, 0.10);
+  border: 1px solid rgba(22, 203, 229, 0.23);
+  border-radius: 10px;
+}
+
+.dispatch-policy-page .policy-notice svg {
+  color: #16CBE5;
+  flex-shrink: 0;
+}
+
+.dispatch-policy-page .policy-notice p {
+  color: #B8C9DC;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.dispatch-policy-page .policy-notice strong {
+  color: #16CBE5;
+}
+
+/* TWO COLUMN LAYOUT */
+
+.dispatch-policy-page .policy-layout {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 42px;
+  align-items: start;
+}
+
+/* LEFT SIDEBAR */
+
+.dispatch-policy-page .policy-sidebar {
+  position: sticky;
+  top: 100px;
+  max-height: calc(100vh - 125px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #193651 transparent;
+}
+
+.dispatch-policy-page .policy-sidebar-inner {
+  padding: 22px 17px;
+  background: #0B1B30;
+  border: 1px solid rgba(115, 180, 225, 0.17);
+  border-radius: 12px;
+}
+
+.dispatch-policy-page .policy-sidebar-inner > h2 {
+  color: #F1F6FC;
+  font-size: 14px;
+  font-weight: 750;
+  margin: 0 0 18px;
+}
+
+.dispatch-policy-page .policy-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dispatch-policy-page .policy-nav-link {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 9px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #A6B9D0;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dispatch-policy-page .policy-nav-link:hover {
+  color: #F1F6FC;
+  background: rgba(23, 105, 232, 0.12);
+  border-color: rgba(22, 203, 229, 0.17);
+}
+
+.dispatch-policy-page .policy-nav-number {
+  color: #16CBE5;
+  font-size: 10px;
+  font-weight: 750;
+  padding-top: 2px;
+}
+
+.dispatch-policy-page .policy-sidebar-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(115, 180, 225, 0.15);
+}
+
+.dispatch-policy-page .policy-sidebar-note svg {
+  color: #16CBE5;
+  flex-shrink: 0;
+}
+
+.dispatch-policy-page .policy-sidebar-note p {
+  color: #829BB5;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* RIGHT CONTENT */
+
+.dispatch-policy-page .policy-content {
+  min-width: 0;
+}
+
+.dispatch-policy-page .policy-section {
+  padding: 27px 30px;
+  margin-bottom: 18px;
+  background: #0C1D32;
+  border: 1px solid rgba(115, 180, 225, 0.15);
+  border-radius: 11px;
+  scroll-margin-top: 105px;
+  transition: border-color 0.2s ease;
+}
+
+.dispatch-policy-page .policy-section:hover {
+  border-color: rgba(22, 203, 229, 0.28);
+}
+
+
+/* Highlighted policy section headings */
+
+.dispatch-policy-page .policy-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 16px;
+  margin: 0 0 22px;
+  background: linear-gradient(
+    100deg,
+    rgba(23, 105, 232, 0.18),
+    rgba(22, 203, 229, 0.06)
+  );
+  border: 1px solid rgba(22, 203, 229, 0.22);
+  border-left: 3px solid #16CBE5;
+  border-radius: 8px;
+}
+
+.dispatch-policy-page .policy-section-number {
+  color: #16CBE5;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dispatch-policy-page .policy-section-heading h2 {
+  color: #F1F6FC;
+  font-size: 17px;
+  font-weight: 750;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+
+.dispatch-policy-page .policy-section-number {
+  color: #16CBE5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.dispatch-policy-page .policy-section-heading h2 {
+  color: #F1F6FC;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.dispatch-policy-page .policy-section p {
+  color: #B8C9DC;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0 0 14px;
+}
+
+.dispatch-policy-page .policy-section p:last-child {
+  margin-bottom: 0;
+}
+
+.dispatch-policy-page .policy-section ul {
+  padding-left: 21px;
+  margin: 12px 0 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dispatch-policy-page .policy-section li {
+  color: #A6B9D0;
+  font-size: 13px;
+  line-height: 1.85;
+  padding-left: 4px;
+}
+
+.dispatch-policy-page .policy-section li::marker {
+  color: #16CBE5;
+}
+
+/* CONTACT */
+
+.dispatch-policy-page .policy-contact {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 25px;
+  margin-top: 25px;
+  background: rgba(23, 105, 232, 0.11);
+  border: 1px solid rgba(22, 203, 229, 0.22);
+  border-radius: 11px;
+}
+
+.dispatch-policy-page .policy-contact > svg {
+  color: #16CBE5;
+  flex-shrink: 0;
+}
+
+.dispatch-policy-page .policy-contact h2 {
+  color: #16CBE5;
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.dispatch-policy-page .policy-contact p {
+  color: #A6B9D0;
+  font-size: 13px;
+  line-height: 1.85;
+  margin: 0;
+}
+
+/* FOOTER */
+
+.dispatch-policy-page .policy-footer {
+  min-height: 78px;
+  padding: 20px max(24px, calc((100% - 1240px) / 2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #06101F;
+  border-top: 1px solid rgba(115, 180, 225, 0.16);
+}
+
+.dispatch-policy-page .policy-footer span {
+  color: #8299B2;
+  font-size: 12px;
+}
+
+.dispatch-policy-page .policy-footer button {
+  background: transparent;
+  border: none;
+  color: #16CBE5;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dispatch-policy-page .policy-footer button:hover {
+  color: #FFFFFF;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .dispatch-policy-page .policy-section {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dispatch-policy-page .policy-header-inner {
+    width: calc(100% - 30px);
+    min-height: 68px;
+  }
+
+  .dispatch-policy-page .policy-main {
+    width: calc(100% - 30px);
+    padding: 42px 0 55px;
+  }
+
+  .dispatch-policy-page .policy-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .dispatch-policy-page .policy-sidebar {
+    position: static;
+    width: 100%;
+    max-height: 260px;
+  }
+
+  .dispatch-policy-page .policy-sidebar-note {
+    display: none;
+  }
+
+  .dispatch-policy-page .policy-section {
+    padding: 20px 17px;
+  }
+
+  .dispatch-policy-page .policy-section-heading h2 {
+    font-size: 15px;
+  }
+
+  .dispatch-policy-page .policy-footer {
+    padding: 20px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Remove all heading underlines and divider effects */
+
+.dispatch-policy-page .policy-section-heading {
+  border-bottom: none !important;
+  text-decoration: none !important;
+  box-shadow: none;
+  margin-bottom: 22px;
+}
+
+.dispatch-policy-page .policy-section-heading h2 {
+  border: none !important;
+  text-decoration: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.dispatch-policy-page .policy-section-heading::after,
+.dispatch-policy-page .policy-section-heading h2::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Reduce space below Privacy Policy section headings */
+
+.dispatch-policy-page .policy-section-heading {
+  margin-bottom: 8px !important;
+  padding-bottom: 10px !important;
+}
+
+.dispatch-policy-page .policy-section > p:first-of-type {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+}
+
+/* Keep section cards compact */
+.dispatch-policy-page .policy-section {
+  padding-top: 20px !important;
+  padding-bottom: 20px !important;
+}
+
+/* ==========================================
+   DISPATCHIQ - PRIVACY SIDEBAR FIX
+========================================== */
+
+/* Give the sidebar more width */
+.dispatch-policy-page .policy-layout {
+  grid-template-columns: 330px minmax(0, 1fr) !important;
+  gap: 30px !important;
+}
+
+/* Keep navigation labels on one line */
+.dispatch-policy-page .policy-nav-link {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  white-space: nowrap !important;
+  padding: 11px 8px !important;
+  font-size: 11px !important;
+}
+
+/* Keep section numbers fixed */
+.dispatch-policy-page .policy-nav-number {
+  flex: 0 0 22px !important;
+  white-space: nowrap !important;
+}
+
+/* Prevent navigation text from wrapping */
+.dispatch-policy-page .policy-nav-link span:last-child {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Keep the sidebar visually balanced */
+.dispatch-policy-page .policy-sidebar-inner {
+  padding: 20px 14px !important;
+}
+
+/* ==========================================
+   DISPATCHIQ - REFINED POLICY SIDEBAR
+========================================== */
+
+.dispatch-policy-page .policy-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 28px;
+  width: 100%;
+  align-items: start;
+  box-sizing: border-box;
+}
+
+/* Prevent policy content from overflowing */
+
+.dispatch-policy-page .policy-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dispatch-policy-page .policy-section {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.dispatch-policy-page .policy-section-heading {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dispatch-policy-page .policy-section p,
+.dispatch-policy-page .policy-section li {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.dispatch-policy-page .policy-main {
+  width: min(1240px, calc(100% - 48px));
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* Keep sidebar within its column */
+
+.dispatch-policy-page .policy-sidebar {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dispatch-policy-page .policy-sidebar-inner {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dispatch-policy-page .policy-sidebar {
+    position: static;
+    max-height: 280px;
+  }
+}
+/* Sidebar container */
+.dispatch-policy-page .policy-sidebar-inner {
+  padding: 22px 16px !important;
+  background: #0B1B30 !important;
+  border: 1px solid #193651 !important;
+  border-radius: 12px !important;
+}
+
+/* Sidebar heading */
+.dispatch-policy-page .policy-sidebar-inner > h2 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #F1F6FC !important;
+  margin: 0 0 15px !important;
+  padding: 0 8px 15px !important;
+  border-bottom: 1px solid #193651;
+}
+
+/* Navigation list */
+.dispatch-policy-page .policy-sidebar nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+/* Individual navigation item */
+.dispatch-policy-page .policy-nav-link {
+  width: 100% !important;
+  min-height: 40px !important;
+  display: grid !important;
+  grid-template-columns: 27px minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 9px !important;
+  padding: 9px 10px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #A6B9D0 !important;
+  text-align: left !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Number alignment */
+.dispatch-policy-page .policy-nav-number {
+  display: block !important;
+  width: 27px !important;
+  flex: none !important;
+  color: #16CBE5 !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+/* Navigation label */
+.dispatch-policy-page .policy-nav-link span:last-child {
+  display: block !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  color: inherit !important;
+  font-size: inherit !important;
+}
+
+/* Hover effect */
+.dispatch-policy-page .policy-nav-link:hover {
+  background: rgba(23, 105, 232, 0.12) !important;
+  border-color: rgba(22, 203, 229, 0.20) !important;
+  color: #F1F6FC !important;
+}
+
+/* Selected navigation item */
+.dispatch-policy-page .policy-nav-link.active {
+  background: linear-gradient(
+    100deg,
+    rgba(23, 105, 232, 0.25),
+    rgba(22, 203, 229, 0.09)
+  ) !important;
+  border-color: rgba(22, 203, 229, 0.30) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 #16CBE5;
+}
+
+.dispatch-policy-page .policy-nav-link.active .policy-nav-number {
+  color: #FFFFFF !important;
+}
+
+/* Sidebar note */
+.dispatch-policy-page .policy-sidebar-note {
+  margin-top: 18px !important;
+  padding-top: 15px !important;
+}
+
+/* Sidebar scrollbar */
+.dispatch-policy-page .policy-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #315473 transparent;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .dispatch-policy-page .policy-nav-link {
+    font-size: 13px !important;
+  }
+}
+
+/* ==========================================
+   FINAL PRIVACY POLICY WIDTH AND ALIGNMENT FIX
+========================================== */
+
+.dispatch-policy-page,
+.dispatch-policy-page * {
+  box-sizing: border-box;
+}
+
+.dispatch-policy-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.dispatch-policy-page .policy-main {
+  width: calc(100% - 64px) !important;
+  max-width: 1240px !important;
+  margin: 0 auto !important;
+}
+
+.dispatch-policy-page .policy-layout {
+  display: grid !important;
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+  gap: 24px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  align-items: start !important;
+}
+
+.dispatch-policy-page .policy-sidebar,
+.dispatch-policy-page .policy-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.dispatch-policy-page .policy-section {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
+.dispatch-policy-page .policy-section p,
+.dispatch-policy-page .policy-section li {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   SECTION NUMBER AND HEADING ALIGNMENT
+========================================== */
+
+.dispatch-policy-page .policy-section-heading {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 64px !important;
+  padding: 12px 15px !important;
+  margin: 0 0 14px !important;
+  border: 1px solid rgba(22, 203, 229, 0.22) !important;
+  border-left: 3px solid #16CBE5 !important;
+  border-radius: 8px !important;
+  background: linear-gradient(
+    100deg,
+    rgba(23, 105, 232, 0.18),
+    rgba(22, 203, 229, 0.06)
+  ) !important;
+}
+
+.dispatch-policy-page .policy-section-number {
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #16CBE5 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  text-align: left !important;
+}
+
+.dispatch-policy-page .policy-section-heading h2 {
+  flex: 0 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #F1F6FC !important;
+  font-size: 17px !important;
+  font-weight: 750 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+}
+
+/* ==========================================
+   RESPONSIVE WIDTH
+========================================== */
+
+@media (max-width: 900px) {
+  .dispatch-policy-page .policy-main {
+    width: calc(100% - 36px) !important;
+  }
+
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: 230px minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dispatch-policy-page .policy-main {
+    width: calc(100% - 28px) !important;
+  }
+
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dispatch-policy-page .policy-sidebar {
+    position: static !important;
+  }
+}
+
+/* ==========================================
+   DISPATCHIQ - FINAL STICKY SIDEBAR
+========================================== */
+
+/* Give the sidebar enough room for all labels */
+.dispatch-policy-page .policy-layout {
+  grid-template-columns: 340px minmax(0, 1fr) !important;
+  gap: 28px !important;
+  align-items: start !important;
+}
+
+/* Keep sidebar stagnant while page content scrolls */
+.dispatch-policy-page .policy-sidebar {
+  position: sticky !important;
+  top: 100px !important;
+  align-self: start !important;
+
+  height: auto !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+}
+
+/* Sidebar container */
+.dispatch-policy-page .policy-sidebar-inner {
+  width: 100% !important;
+  height: auto !important;
+  padding: 20px 13px !important;
+  overflow: visible !important;
+}
+
+/* Navigation list */
+.dispatch-policy-page .policy-sidebar nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  overflow: visible !important;
+}
+
+/* Every navigation item stays on one row */
+.dispatch-policy-page .policy-nav-link {
+  display: grid !important;
+  grid-template-columns: 25px max-content !important;
+  align-items: center !important;
+  justify-content: start !important;
+  gap: 8px !important;
+
+  width: 100% !important;
+  min-height: 37px !important;
+  padding: 8px 9px !important;
+
+  white-space: nowrap !important;
+  overflow: visible !important;
+
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+}
+
+/* Number alignment */
+.dispatch-policy-page .policy-nav-number {
+  width: 25px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+/* Navigation text must never wrap or truncate */
+.dispatch-policy-page .policy-nav-link span:last-child {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: normal !important;
+}
+
+/* Remove sidebar scrollbar completely */
+.dispatch-policy-page .policy-sidebar,
+.dispatch-policy-page .policy-sidebar-inner,
+.dispatch-policy-page .policy-sidebar nav {
+  scrollbar-width: none !important;
+}
+
+.dispatch-policy-page .policy-sidebar::-webkit-scrollbar,
+.dispatch-policy-page .policy-sidebar-inner::-webkit-scrollbar,
+.dispatch-policy-page .policy-sidebar nav::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Keep the highlighted navigation item */
+.dispatch-policy-page .policy-nav-link.active {
+  background: linear-gradient(
+    100deg,
+    rgba(23, 105, 232, 0.25),
+    rgba(22, 203, 229, 0.09)
+  ) !important;
+  border: 1px solid rgba(22, 203, 229, 0.3) !important;
+  border-left: 3px solid #16CBE5 !important;
+  color: #FFFFFF !important;
+}
+
+/* Responsive layout */
+@media (max-width: 1000px) {
+  .dispatch-policy-page .policy-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dispatch-policy-page .policy-sidebar {
+    position: static !important;
+  }
+}
+
+/* =========================================
+   DISPATCHIQ COOKIE SETTINGS
+========================================= */
+
+.cookie-settings-page {
+  min-height: 100vh;
+  background: #071426;
+  color: #F1F6FC;
+}
+
+.cookie-settings-container {
+  width: min(900px, calc(100% - 40px));
+  margin: 55px auto 80px;
+}
+
+.cookie-settings-heading {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 35px;
+}
+
+.cookie-settings-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #16CBE5;
+  background: rgba(22, 203, 229, 0.10);
+  border: 1px solid rgba(22, 203, 229, 0.25);
+  border-radius: 17px;
+}
+
+.cookie-settings-heading .policy-eyebrow {
+  color: #16CBE5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.cookie-settings-heading h1 {
+  margin: 13px 0;
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 750;
+  color: #F1F6FC;
+}
+
+.cookie-settings-heading > p {
+  color: #A6B9D0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.cookie-settings-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(22, 203, 229, 0.22);
+  border-radius: 13px;
+  background: rgba(22, 203, 229, 0.06);
+  color: #16CBE5;
+}
+
+.cookie-settings-notice > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cookie-settings-notice strong {
+  color: #F1F6FC;
+  font-size: 15px;
+}
+
+.cookie-settings-notice p {
+  color: #A6B9D0;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 7px 0 0;
+}
+
+.cookie-preference-card {
+  background: #10243B;
+  border: 1px solid #193651;
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.cookie-preference-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #16CBE5;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #193651;
+}
+
+.cookie-preference-header h2 {
+  color: #F1F6FC;
+  font-size: 20px;
+  margin: 0 0 7px;
+}
+
+.cookie-preference-header p {
+  color: #A6B9D0;
+  font-size: 13px;
+  margin: 0;
+}
+
+.cookie-category-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cookie-category {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 23px 0;
+  border-bottom: 1px solid rgba(25, 54, 81, 0.8);
+}
+
+.cookie-category-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #16CBE5;
+  background: rgba(22, 203, 229, 0.08);
+  border-radius: 11px;
+}
+
+.cookie-category-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cookie-category-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cookie-category-title h3 {
+  margin: 0;
+  color: #F1F6FC;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cookie-required-badge {
+  padding: 4px 9px;
+  color: #27D6A0;
+  background: rgba(39, 214, 160, 0.09);
+  border: 1px solid rgba(39, 214, 160, 0.2);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.cookie-category-content > p {
+  margin: 7px 0 0;
+  color: #A6B9D0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Cookie toggle */
+
+.cookie-toggle {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 25px;
+  flex-shrink: 0;
+}
+
+.cookie-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cookie-toggle-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: #33465B;
+  border-radius: 30px;
+  transition: 0.25s;
+}
+
+.cookie-toggle-slider::before {
+  position: absolute;
+  content: "";
+  height: 19px;
+  width: 19px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+
+.cookie-toggle input:checked + .cookie-toggle-slider {
+  background: #1769E8;
+}
+
+.cookie-toggle input:checked + .cookie-toggle-slider::before {
+  transform: translateX(21px);
+}
+
+.cookie-toggle input:disabled + .cookie-toggle-slider {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cookie-toggle input:focus-visible + .cookie-toggle-slider {
+  outline: 2px solid #16CBE5;
+  outline-offset: 3px;
+}
+
+/* Action buttons */
+
+.cookie-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 11px;
+  padding-top: 24px;
+}
+
+.cookie-button {
+  padding: 11px 17px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cookie-button-secondary {
+  color: #D4E2F0;
+  background: transparent;
+  border: 1px solid #34516D;
+}
+
+.cookie-button-secondary:hover {
+  border-color: #16CBE5;
+  color: #16CBE5;
+}
+
+.cookie-button-primary {
+  color: white;
+  background: linear-gradient(110deg, #1769E8, #087FBF);
+  border: 1px solid transparent;
+}
+
+.cookie-button-primary:hover {
+  box-shadow: 0 0 18px rgba(22, 203, 229, 0.2);
+  transform: translateY(-1px);
+}
+
+.cookie-saved-message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 9px;
+  color: #27D6A0;
+  background: rgba(39, 214, 160, 0.08);
+  border: 1px solid rgba(39, 214, 160, 0.2);
+  font-size: 13px;
+}
+
+.cookie-settings-info {
+  margin-top: 28px;
+  padding: 25px;
+  border: 1px solid #193651;
+  border-radius: 13px;
+  background: rgba(16, 36, 59, 0.55);
+}
+
+.cookie-settings-info h2 {
+  color: #F1F6FC;
+  font-size: 17px;
+  margin: 0 0 13px;
+}
+
+.cookie-settings-info p {
+  color: #A6B9D0;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 9px 0;
+}
+
+.cookie-settings-info a {
+  color: #16CBE5;
+  text-decoration: none;
+}
+
+.cookie-settings-info a:hover {
+  color: #F1F6FC;
+}
+
+.cookie-settings-page .policy-footer {
+  margin-top: 0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 650px) {
+  .cookie-settings-container {
+    width: calc(100% - 28px);
+    margin: 35px auto 55px;
+  }
+
+  .cookie-preference-card {
+    padding: 19px;
+  }
+
+  .cookie-category {
+    gap: 11px;
+    align-items: flex-start;
+  }
+
+  .cookie-category-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cookie-toggle {
+    margin-top: 5px;
+  }
+
+  .cookie-settings-actions {
+    flex-direction: column;
+  }
+
+  .cookie-button {
+    width: 100%;
+  }
+}
+
+/* DispatchIQ official logo and legal page header */
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-header {
+  height: 88px;
+  min-height: 88px;
+  padding: 0;
+  background: #071426;
+  border-bottom: 1px solid #193651;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-header-inner {
+  width: min(1240px, calc(100% - 60px));
+  height: 100%;
+  min-height: 88px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-back-button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 0;
+  color: #F1F6FC;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-back-button svg {
+  flex-shrink: 0;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-back-button:hover {
+  color: #16CBE5;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dispatch-policy-page:not(.cookie-settings-page) .policy-logo {
+  display: block;
+  width: 220px;
+  height: 72px;
+  max-height: 72px;
+  object-fit: contain;
+  object-position: right center;
+}
+
+@media (max-width: 600px) {
+  .dispatch-policy-page:not(.cookie-settings-page) .policy-header-inner {
+    width: calc(100% - 30px);
+  }
+
+  .dispatch-policy-page:not(.cookie-settings-page) .policy-logo {
+    width: 145px;
+    height: 58px;
+  }
+
+  .dispatch-policy-page:not(.cookie-settings-page) .policy-back-button {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+/* =========================================
+   COOKIE SETTINGS COMPACT HEADER
+========================================= */
+
+.cookie-settings-page .policy-header {
+  height: 88px;
+  min-height: 88px;
+  padding: 0;
+  background: #071426;
+  border-bottom: 1px solid #193651;
+}
+
+.cookie-settings-page .policy-header-inner {
+  width: min(1240px, calc(100% - 60px));
+  height: 100%;
+  min-height: 88px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cookie-settings-page .policy-back-button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 0;
+  color: #F1F6FC;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cookie-settings-page .policy-back-button svg {
+  flex-shrink: 0;
+}
+
+.cookie-settings-page .policy-back-button:hover {
+  color: #16CBE5;
+}
+
+.cookie-settings-page .policy-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cookie-settings-page .policy-logo {
+  display: block;
+  width: 220px;
+  height: 72px;
+  max-height: 72px;
+  object-fit: contain;
+  object-position: right center;
+}
+
+@media (max-width: 600px) {
+  .cookie-settings-page .policy-header-inner {
+    width: calc(100% - 30px);
+  }
+
+  .cookie-settings-page .policy-logo {
+    width: 145px;
+    height: 58px;
+  }
+
+  .cookie-settings-page .policy-back-button {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+/* DispatchIQ — Terms sidebar refinement */
+
+.terms-page .policy-sidebar {
+  border: 1px solid rgba(41, 68, 95, 0.55) !important;
+  background: #0B1D32 !important;
+  border-radius: 13px;
+}
+
+.terms-page .policy-sidebar h3,
+.terms-page .policy-sidebar h4 {
+  color: #F1F6FC !important;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.terms-page .policy-sidebar a,
+.terms-page .policy-sidebar button {
+  color: #C2D1E2 !important;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.terms-page .policy-sidebar a:hover,
+.terms-page .policy-sidebar button:hover {
+  color: #16CBE5 !important;
+}
+
+.terms-page .policy-sidebar .active,
+.terms-page .policy-sidebar a.active,
+.terms-page .policy-sidebar button.active {
+  color: #F1F6FC !important;
+  background: rgba(23, 105, 232, 0.13) !important;
+  border: 1px solid rgba(22, 203, 229, 0.25) !important;
+  border-left: 4px solid #16CBE5 !important;
+  border-radius: 8px;
+}
+
+/* =========================================
+   DISPATCHIQ — TERMS SIDEBAR FINAL STYLING
+========================================= */
+
+/* Sidebar outer panel */
+.terms-page .policy-sidebar {
+  background: #0B1D32 !important;
+  border: 1px solid rgba(41, 68, 95, 0.45) !important;
+  border-radius: 13px !important;
+  box-shadow: none !important;
+}
+
+/* Sidebar inner container */
+.terms-page .policy-sidebar-inner {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Sidebar heading */
+.terms-page .policy-sidebar-inner > h2 {
+  color: #F1F6FC !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid rgba(41, 68, 95, 0.65) !important;
+  padding-bottom: 15px !important;
+}
+
+/* All navigation items */
+.terms-page .policy-nav-link {
+  color: #C2D1E2 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-left: 4px solid transparent !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Navigation numbers */
+.terms-page .policy-nav-number {
+  color: #16CBE5 !important;
+  font-weight: 700 !important;
+}
+
+/* Hover state */
+.terms-page .policy-nav-link:hover {
+  color: #F1F6FC !important;
+  background: rgba(22, 203, 229, 0.06) !important;
+}
+
+/* Active navigation item */
+.terms-page .policy-nav-link.active {
+  color: #F1F6FC !important;
+  background: rgba(23, 105, 232, 0.12) !important;
+  border: 1px solid rgba(22, 203, 229, 0.20) !important;
+  border-left: 4px solid #16CBE5 !important;
+  font-weight: 600 !important;
+}
+
+/* Keep active number bright */
+.terms-page .policy-nav-link.active .policy-nav-number {
+  color: #FFFFFF !important;
+}
+
+/* Sidebar note */
+.terms-page .policy-sidebar-note {
+  border-top: 1px solid rgba(41, 68, 95, 0.55) !important;
+  color: #A6B9D0 !important;
+}
+
+.terms-page .policy-sidebar-note p {
+  color: #A6B9D0 !important;
+}

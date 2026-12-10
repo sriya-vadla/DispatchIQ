@@ -1,196 +1,382 @@
-import React from 'react';
-import { 
-  ArrowRight, 
-  BarChart3, 
-  Zap, 
-  ShieldCheck, 
-  Cpu, 
-  Globe2, 
-  Users, 
-  CheckCircle2, 
-  ChevronRight, 
-  Star 
-} from 'lucide-react';
+
+import React from "react";
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  BrainCircuit,
+  CheckCircle2,
+  Layers3,
+  MapPin,
+  Package,
+  Route,
+  ShieldCheck,
+  Truck,
+  Workflow,
+  Zap,
+} from "lucide-react";
+
+import "../styles/Landing.css";
 
 export default function Landing() {
   const navigateToLogin = () => {
-    window.location.href = '/login';
+    window.location.href = "/login";
   };
 
+  const navigateToRegistration = () => {
+    window.location.href = "/register-company";
+  };
+
+  const features = [
+    {
+      icon: <BrainCircuit size={22} />,
+      title: "AI Delay Intelligence",
+      description:
+        "Analyze shipment information and identify potential delivery delays to support faster decisions.",
+    },
+    {
+      icon: <Route size={22} />,
+      title: "Smart Dispatch Planning",
+      description:
+        "Organize dispatch operations and make informed routing decisions using available shipment data.",
+    },
+    {
+      icon: <Package size={22} />,
+      title: "Shipment Visibility",
+      description:
+        "Keep shipment information organized and make delivery progress easier to monitor.",
+    },
+    {
+      icon: <Workflow size={22} />,
+      title: "Workflow Automation",
+      description:
+        "Simplify repetitive dispatch activities through configurable workflow processes.",
+    },
+    {
+      icon: <BarChart3 size={22} />,
+      title: "Operational Analytics",
+      description:
+        "Explore operational data through dashboards, trends and performance insights.",
+    },
+    {
+      icon: <ShieldCheck size={22} />,
+      title: "Centralized Management",
+      description:
+        "Bring customers, shipments and dispatch operations together in one platform.",
+    },
+  ];
+
+  const steps = [
+    {
+      number: "01",
+      title: "Connect your operations",
+      description:
+        "Bring relevant shipment, customer and dispatch information into one workspace.",
+    },
+    {
+      number: "02",
+      title: "Analyze and plan",
+      description:
+        "Use operational insights to understand risks and organize dispatch activities.",
+    },
+    {
+      number: "03",
+      title: "Monitor progress",
+      description:
+        "Review shipment progress and operational information from a centralized dashboard.",
+    },
+  ];
+
   return (
-    <div className="landing-container" style={{ minHeight: '100vh', backgroundColor: '#000000', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
-      
+    <div className="dispatch-landing">
+
       {/* Navigation */}
-      <nav style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        padding: '20px 60px', 
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
-        position: 'sticky',
-        top: 0,
-        backgroundColor: 'rgba(0,0,0,0.8)',
-        backdropFilter: 'blur(12px)',
-        zIndex: 50
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', fontSize: '1.25rem', letterSpacing: '-0.02em' }}>
-          <div style={{ width: '28px', height: '28px', background: 'white', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'black' }}>
-            <Zap size={16} fill="black" />
-          </div>
-          DispatchIQ
+      <nav className="landing-nav">
+       <a href="/" className="landing-brand">
+  <img
+    src="/assets/dispatchiq-logo.png"
+    alt="DispatchIQ Intelligent Logistics"
+    className="landing-logo"
+  />
+</a>
+
+        <div className="landing-links">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#platform">Platform</a>
         </div>
-        <div style={{ display: 'flex', gap: '32px', color: '#a1a1aa', fontSize: '0.875rem', fontWeight: 500 }}>
-          <span style={{ cursor: 'pointer' }}>Features</span>
-          <span style={{ cursor: 'pointer' }}>Customers</span>
-          <span style={{ cursor: 'pointer' }}>Pricing</span>
-          <span style={{ cursor: 'pointer' }}>Changelog</span>
-        </div>
-        <div style={{ display: 'flex', gap: '16px' }}>
-          <button onClick={navigateToLogin} style={{ background: 'transparent', border: 'none', color: '#fafafa', cursor: 'pointer', fontWeight: 500 }}>Log in</button>
-          <button onClick={navigateToLogin} style={{ background: '#fafafa', color: '#000', border: 'none', padding: '8px 16px', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' }}>
-            Book a Demo
+
+        <div className="landing-actions">
+          <button
+            className="landing-btn landing-btn-outline"
+            onClick={navigateToLogin}
+          >
+            Log in
+          </button>
+
+          <button
+            className="landing-btn landing-btn-primary"
+            onClick={navigateToRegistration}
+          >
+            Get started <ArrowUpRight size={16} />
           </button>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <header style={{ textAlign: 'center', padding: '120px 20px', maxWidth: '800px', margin: '0 auto' }}>
-        <div style={{ 
-          display: 'inline-flex', 
-          alignItems: 'center', 
-          gap: '8px', 
-          background: 'rgba(255,255,255,0.05)', 
-          padding: '6px 12px', 
-          borderRadius: '99px', 
-          fontSize: '0.85rem', 
-          color: '#a1a1aa',
-          border: '1px solid rgba(255,255,255,0.1)',
-          marginBottom: '30px'
-        }}>
-          <span style={{ display: 'inline-block', width: '8px', height: '8px', background: '#00c969', borderRadius: '50%' }}></span>
-          DispatchIQ Copilot 2.0 is now live <ArrowRight size={14} />
-        </div>
-        
-        <h1 style={{ fontSize: '4.5rem', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1.1, margin: '0 0 24px 0', background: 'linear-gradient(180deg, #fff 0%, #a1a1aa 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          The operating system for modern delivery.
-        </h1>
-        <p style={{ fontSize: '1.25rem', color: '#a1a1aa', lineHeight: 1.6, marginBottom: '40px' }}>
-          Predict delays, automate customer retention, and resolve SLA breaches before they happen. Purpose-built for high-volume enterprise logistics.
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
-          <button onClick={navigateToLogin} style={{ background: '#fafafa', color: '#000', border: 'none', padding: '14px 28px', borderRadius: '8px', fontWeight: 600, fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            Start Building <ArrowRight size={18} />
-          </button>
-          <button onClick={navigateToLogin} style={{ background: 'transparent', color: '#fafafa', border: '1px solid rgba(255,255,255,0.1)', padding: '14px 28px', borderRadius: '8px', fontWeight: 600, fontSize: '1rem', cursor: 'pointer' }}>
-            Read the Docs
-          </button>
-        </div>
-      </header>
+      <main>
 
-      {/* Dashboard Preview */}
-      <div style={{ padding: '0 40px', display: 'flex', justifyContent: 'center', marginBottom: '100px' }}>
-        <div style={{ width: '100%', maxWidth: '1200px', height: '600px', background: '#09090b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)', overflow: 'hidden', position: 'relative' }}>
-          {/* Faux Dashboard Header */}
-          <div style={{ height: '50px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', padding: '0 20px', gap: '8px' }}>
-            <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#333' }}></div>
-            <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#333' }}></div>
-            <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#333' }}></div>
-          </div>
-          {/* Dashboard Skeleton */}
-          <div style={{ padding: '40px', display: 'grid', gridTemplateColumns: '250px 1fr', gap: '40px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ height: '30px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px' }}></div>
-              <div style={{ height: '30px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}></div>
-              <div style={{ height: '30px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}></div>
-              <div style={{ height: '30px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}></div>
+        {/* Hero */}
+        <section className="landing-container landing-hero">
+          <div className="hero-glow"></div>
+
+          <div className="hero-content">
+            <div className="hero-eyebrow">
+              <span className="hero-dot"></span>
+              INTELLIGENT DISPATCH MANAGEMENT
             </div>
-            <div>
-              <div style={{ display: 'flex', gap: '20px', marginBottom: '30px' }}>
-                <div style={{ flex: 1, height: '120px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}></div>
-                <div style={{ flex: 1, height: '120px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}></div>
-                <div style={{ flex: 1, height: '120px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}></div>
+
+            <h1 className="hero-title">
+              Move smarter.
+              <br />
+              Deliver with
+              <br />
+              <span className="hero-gradient-text">
+                intelligence.
+              </span>
+            </h1>
+
+            <p className="hero-description">
+              DispatchIQ brings shipment visibility, dispatch planning,
+              operational analytics and AI-assisted delay insights
+              together in one centralized logistics platform.
+            </p>
+
+            <div className="hero-buttons">
+              <button
+                className="landing-btn landing-btn-primary"
+                onClick={navigateToLogin}
+              >
+                Explore the platform
+                <ArrowRight size={17} />
+              </button>
+
+              <a
+                href="#features"
+                className="landing-btn landing-btn-outline"
+              >
+                Discover features
+              </a>
+            </div>
+          </div>
+
+          {/* Network visual */}
+          <div className="hero-visual" id="platform">
+            <div className="network-card">
+              <div className="network-card-header">
+                <span>Dispatch Network Overview</span>
+                <span className="live-indicator">
+                  ● PLATFORM VISUAL
+                </span>
               </div>
-              <div style={{ height: '280px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}></div>
+
+              <div className="network-map">
+                <svg
+                  viewBox="0 0 400 280"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-label="Illustration of connected delivery locations"
+                  role="img"
+                >
+                  <path
+                    className="map-route"
+                    d="M65 205 C105 165 110 95 175 105 S260 215 330 155"
+                  />
+
+                  <path
+                    className="map-route"
+                    d="M175 105 C190 55 265 45 315 75"
+                  />
+
+                  <path
+                    className="map-route"
+                    d="M65 205 C145 245 240 245 330 155"
+                  />
+
+                  <circle className="map-node" cx="65" cy="205" r="9" />
+                  <circle className="map-node" cx="175" cy="105" r="9" />
+                  <circle className="map-node" cx="315" cy="75" r="9" />
+                  <circle className="map-node" cx="330" cy="155" r="9" />
+
+                  <circle
+                    className="map-node-center"
+                    cx="175"
+                    cy="105"
+                    r="3"
+                  />
+
+                  <circle
+                    className="map-node-center"
+                    cx="65"
+                    cy="205"
+                    r="3"
+                  />
+
+                  <circle
+                    className="map-node-center"
+                    cx="330"
+                    cy="155"
+                    r="3"
+                  />
+                </svg>
+
+                <div className="floating-status">
+                  <small>PLATFORM CAPABILITIES</small>
+                  <strong>
+                    <Activity
+                      size={14}
+                      style={{
+                        display: "inline",
+                        marginRight: "5px",
+                      }}
+                    />
+                    Connected operations
+                  </strong>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Trusted By */}
-      <section style={{ textAlign: 'center', padding: '60px 20px', borderTop: '1px solid rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <p style={{ color: '#a1a1aa', fontSize: '0.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '40px' }}>
-          Trusted by the world's most innovative delivery teams
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '60px', opacity: 0.5 }}>
-          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Acme Corp</span>
-          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>GlobalX</span>
-          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nova Logistics</span>
-          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Apex Freight</span>
-        </div>
-      </section>
+        {/* Features */}
+        <section
+          className="landing-section"
+          id="features"
+        >
+          <div className="landing-container">
+            <div className="section-heading">
+              <h2>
+                Everything your dispatch
+                operations need.
+              </h2>
 
-      {/* Features Grid */}
-      <section style={{ padding: '120px 40px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '80px' }}>
-          <h2 style={{ fontSize: '3rem', fontWeight: 700, letterSpacing: '-0.03em', margin: '0 0 20px 0' }}>Everything you need to scale.</h2>
-          <p style={{ color: '#a1a1aa', fontSize: '1.2rem' }}>A complete toolset designed for maximum operational velocity.</p>
-        </div>
+              <p>
+                A unified workspace designed to bring
+                visibility, intelligence and organization
+                to delivery operations.
+              </p>
+            </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '30px' }}>
-          <FeatureCard icon={<BarChart3 />} title="Real-time Telemetry" description="Monitor millions of shipments across 40+ carriers with zero latency updates." />
-          <FeatureCard icon={<Cpu />} title="AI Delay Prediction" description="Our proprietary model flags high-risk routes days before an SLA breach occurs." />
-          <FeatureCard icon={<ShieldCheck />} title="Automated Resolution" description="Trigger instant workflows to divert packages, refund VIPs, or alert teams." />
-          <FeatureCard icon={<Globe2 />} title="Global Orchestration" description="Manage regional hubs from a single pane of glass with role-based access." />
-          <FeatureCard icon={<Users />} title="CRM Sync" description="Seamlessly integrate with Zendesk, Salesforce, and Intercom in one click." />
-          <FeatureCard icon={<Zap />} title="Instant Analytics" description="Generate board-ready operational reports without touching a spreadsheet." />
-        </div>
-      </section>
+            <div className="feature-grid">
+              {features.map((feature, index) => (
+                <article
+                  className="feature-card"
+                  key={index}
+                >
+                  <div className="feature-icon">
+                    {feature.icon}
+                  </div>
 
-      {/* Testimonial */}
-      <section style={{ padding: '100px 20px', background: '#09090b', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '4px', marginBottom: '20px', color: '#f5a623' }}>
-          <Star fill="currentColor" size={20} />
-          <Star fill="currentColor" size={20} />
-          <Star fill="currentColor" size={20} />
-          <Star fill="currentColor" size={20} />
-          <Star fill="currentColor" size={20} />
-        </div>
-        <h3 style={{ fontSize: '2rem', fontWeight: 500, maxWidth: '800px', margin: '0 auto 40px', lineHeight: 1.4 }}>
-          "DispatchIQ transformed our operations overnight. We reduced our SLA breaches by 45% in the first quarter alone while scaling our volume by 3x."
-        </h3>
-        <p style={{ fontWeight: 600, margin: 0 }}>Sarah Jenkins</p>
-        <p style={{ color: '#a1a1aa', fontSize: '0.875rem' }}>VP of Logistics, Acme Corp</p>
-      </section>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section
+          className="landing-section"
+          id="how-it-works"
+        >
+          <div className="landing-container">
+            <div className="section-heading">
+              <h2>
+                From dispatch data
+                to informed decisions.
+              </h2>
+
+              <p>
+                A simple workflow for managing
+                and understanding delivery operations.
+              </p>
+            </div>
+
+            <div className="steps-grid">
+              {steps.map((step) => (
+                <article
+                  className="step-card"
+                  key={step.number}
+                >
+                  <span className="step-number">
+                    {step.number}
+                  </span>
+
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="landing-container">
+          <div className="landing-cta">
+            <h2>
+              Bring your dispatch operations
+              into one place.
+            </h2>
+
+            <p>
+              Explore DispatchIQ and discover a
+              more organized approach to delivery management.
+            </p>
+
+            <button
+              className="landing-btn landing-btn-primary"
+              onClick={navigateToLogin}
+            >
+              Enter DispatchIQ
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        </section>
+
+      </main>
 
       {/* Footer */}
-      <footer style={{ padding: '60px 40px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', color: '#a1a1aa', fontSize: '0.875rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', color: '#fafafa' }}>
-          <div style={{ width: '20px', height: '20px', background: 'white', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'black' }}>
-            <Zap size={12} fill="black" />
+      <footer className="landing-footer">
+        <div className="landing-container footer-content">
+          <div>
+            <a href="/" className="landing-brand">
+  <img
+    src="/assets/dispatchiq-logo.png"
+    alt="DispatchIQ - Intelligent Logistics"
+    className="landing-logo"
+  />
+</a>
+
+            <p className="footer-copy">
+              Intelligent dispatch management.
+            </p>
           </div>
-          DispatchIQ
-        </div>
-        <div style={{ display: 'flex', gap: '30px' }}>
-          <span>Privacy Policy</span>
-          <span>Terms of Service</span>
-          <span>Contact Sales</span>
-        </div>
-        <div>
-          © 2026 DispatchIQ, Inc. All rights reserved.
+
+          <div className="footer-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/cookies">Cookie Policy</a>
+            <a href="/cookie-settings">Cookie Settings</a>
+            <a href="/terms">Terms of Service</a>
+          </div>
+
+          <p className="footer-copy">
+            © {new Date().getFullYear()} DispatchIQ.
+            All rights reserved.
+          </p>
         </div>
       </footer>
-    </div>
-  );
-}
 
-function FeatureCard({ icon, title, description }) {
-  return (
-    <div style={{ padding: '32px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px' }}>
-      <div style={{ width: '40px', height: '40px', background: 'rgba(255,255,255,0.1)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px', color: '#fafafa' }}>
-        {icon}
-      </div>
-      <h4 style={{ fontSize: '1.2rem', fontWeight: 600, margin: '0 0 12px 0' }}>{title}</h4>
-      <p style={{ color: '#a1a1aa', lineHeight: 1.6, margin: 0 }}>{description}</p>
     </div>
   );
 }

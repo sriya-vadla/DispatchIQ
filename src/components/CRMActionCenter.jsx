@@ -8,6 +8,13 @@ import {
   getDelayDays 
 } from "../utils/delayHelpers";
 
+// Shadcn UI components
+import { Button } from "./ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./ui/card";
+import { Input } from "./ui/input";
+import { Badge } from "./ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+
 // Escalation Risk based purely on delay days
 const getEscalationRisk = (order) => {
   const delayDays = getDelayDays(order);
@@ -814,281 +821,279 @@ Customer Operations Manager`;
       )}
 
       {/* ==========================================
-          OUTREACH LOGS MODAL (PRESERVED)
+          OUTREACH LOGS MODAL (SHADCN DIALOG)
           ========================================== */}
-      {selectedOrder && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: "880px", background: "var(--bg-secondary)" }}>
-            <div className="modal-header" style={{ borderBottom: "1px solid var(--border-color)", background: "var(--bg-tertiary)" }}>
-              <h3 style={{ display: "flex", gap: "10px", alignItems: "center", margin: 0 }}>
-                <span className="badge badge-blue" style={{ padding: "6px 10px" }}>{selectedOrder.OrderID}</span>
-                <span>Customer Outreach Desk</span>
-              </h3>
-              <button className="modal-close" onClick={() => setSelectedOrder(null)}>&times;</button>
-            </div>
+      <Dialog open={!!selectedOrder} onOpenChange={(open) => { if (!open) setSelectedOrder(null); }}>
+        <DialogContent className="max-w-[880px] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-100">
+              <Badge variant="blue" className="px-2 py-0.5">{selectedOrder?.OrderID}</Badge>
+              <span>Customer Outreach Desk</span>
+            </DialogTitle>
+            <DialogDescription className="text-sm text-slate-400">
+              Audit logged follow-ups, standard apologizing procedures, and log customer communication notes.
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="modal-body" style={{ maxHeight: "75vh", overflowY: "auto", display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "25px", padding: "24px" }}>
-              
-              {/* Left Column: Details */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-                <div style={{ background: "var(--bg-primary)", border: "1px solid var(--border-color)", padding: "20px", borderRadius: "14px", textAlign: "center" }}>
-                  <div style={{ width: "60px", height: "60px", borderRadius: "50%", background: "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%)", color: "white", fontSize: "1.5rem", fontWeight: "bold", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px auto" }}>
-                    {getInitials(selectedOrder.Customer)}
-                  </div>
-                  <h4 style={{ margin: "0 0 4px 0", fontSize: "1.1rem" }}>{selectedOrder.Customer}</h4>
-                  <div style={{ display: "flex", justifyContent: "center", margin: "8px 0" }}>
-                    {renderEscalationRisk(selectedOrder)}
-                  </div>
-                  <div style={{ marginTop: "10px" }}>
-                    {renderRiskBadge(getEscalationRisk(selectedOrder))}
-                  </div>
+          <div className="max-h-[65vh] overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-[1fr_1.3fr] gap-6">
+            {/* Left Column: Details */}
+            <div className="flex flex-col gap-4">
+              <div className="bg-slate-950/40 border border-slate-800 p-6 rounded-xl text-center flex flex-col items-center">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-500 to-purple-600 text-white text-xl font-bold flex items-center justify-center mb-3">
+                  {selectedOrder ? getInitials(selectedOrder.Customer) : ""}
                 </div>
-
-                <div style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border-color)", padding: "18px", borderRadius: "14px", display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.88rem" }}>
-                  <h5 style={{ margin: "0 0 5px 0", textTransform: "uppercase", fontSize: "0.75rem", color: "var(--text-secondary)", letterSpacing: "0.05em" }}>Order Details</h5>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>SKU Item:</span>
-                    <span style={{ fontWeight: "600" }}>{selectedOrder.Product} (x{selectedOrder.Quantity})</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Order Value:</span>
-                    <span style={{ fontWeight: "600" }}>₹{Number(selectedOrder.OrderValue).toLocaleString()}</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Sales Executive:</span>
-                    <span style={{ fontWeight: "600" }}>{selectedOrder.SalesExecutive}</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Courier:</span>
-                    <span>{selectedOrder.Courier}</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Expected Date:</span>
-                    <span>{selectedOrder.ExpectedDeliveryDate}</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Delay:</span>
-                    <span style={{ color: "var(--accent-red)", fontWeight: "600" }}>{getDelayDays(selectedOrder)} Days</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-secondary)" }}>Address:</span>
-                    <span style={{ textAlign: "right" }}>{selectedOrder.Address} ({selectedOrder.Region})</span>
-                  </div>
+                <h4 className="font-semibold text-base text-slate-100">{selectedOrder?.Customer}</h4>
+                <div className="flex justify-center my-2">
+                  {selectedOrder && renderEscalationRisk(selectedOrder)}
                 </div>
-
-                {/* Compensation Tracking */}
-                <div style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border-color)", padding: "18px", borderRadius: "14px", display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.88rem" }}>
-                  <h5 style={{ margin: "0 0 5px 0", textTransform: "uppercase", fontSize: "0.75rem", color: "var(--text-secondary)", letterSpacing: "0.05em" }}>Compensation Tracking</h5>
-                  <table style={{ width: "100%", fontSize: "0.85rem", textAlign: "left", borderCollapse: "collapse" }}>
-                    <thead>
-                      <tr style={{ borderBottom: "1px solid var(--border-color)" }}>
-                        <th style={{ paddingBottom: "8px", color: "var(--text-secondary)", fontWeight: "600" }}>Compensation Type</th>
-                        <th style={{ paddingBottom: "8px", color: "var(--text-secondary)", fontWeight: "600", textAlign: "right" }}>Value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
-                        <td style={{ paddingTop: "8px", paddingBottom: "8px" }}>Refund</td>
-                        <td style={{ textAlign: "right", fontWeight: "600", color: "var(--accent-red)" }}>₹500</td>
-                      </tr>
-                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
-                        <td style={{ paddingTop: "8px", paddingBottom: "8px" }}>Coupon</td>
-                        <td style={{ textAlign: "right", fontWeight: "600", color: "var(--accent-amber)" }}>₹1000</td>
-                      </tr>
-                      <tr>
-                        <td style={{ paddingTop: "8px" }}>Free Shipping</td>
-                        <td style={{ textAlign: "right", fontWeight: "600", color: "var(--accent-green)" }}>Yes</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <div style={{ marginTop: "8px", padding: "12px", background: "rgba(239, 68, 68, 0.08)", borderRadius: "10px", border: "1px solid rgba(239, 68, 68, 0.2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                      <span style={{ fontSize: "0.7rem", textTransform: "uppercase", fontWeight: "700", color: "var(--text-secondary)", letterSpacing: "0.05em" }}>Total Recovery Cost</span>
-                      <span style={{ fontSize: "0.65rem", color: "var(--text-secondary)" }}>Recovery Cost This Month</span>
-                    </div>
-                    <span style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--accent-red)" }}>₹1.8L</span>
-                  </div>
+                <div className="mt-1">
+                  {selectedOrder && renderRiskBadge(getEscalationRisk(selectedOrder))}
                 </div>
               </div>
 
-              {/* Right Column: Logs */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                {(() => {
-                  const sugg = getSmartSuggestion(selectedOrder);
-                  return (
-                    <div style={{ background: sugg.bg, border: sugg.border, borderRadius: "14px", padding: "16px", color: "var(--text-primary)" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                        <span style={{ fontSize: "0.85rem", fontWeight: "700", color: sugg.color }}>{sugg.title}</span>
-                        <span className="badge" style={{ background: sugg.color, color: "#fff", fontSize: "0.65rem", padding: "3px 8px", textTransform: "uppercase", fontWeight: "700" }}>{sugg.badge}</span>
-                      </div>
-                      <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: "1.4", color: "var(--text-secondary)" }}>{sugg.text}</p>
-                    </div>
-                  );
-                })()}
+              <div className="bg-slate-950/20 border border-slate-800/80 p-5 rounded-xl flex flex-col gap-3 text-xs">
+                <h5 className="uppercase text-[10px] font-bold text-slate-500 tracking-wider mb-1">Order Details</h5>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">SKU Item:</span>
+                  <span className="font-semibold text-slate-200">{selectedOrder?.Product} (x{selectedOrder?.Quantity})</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">Order Value:</span>
+                  <span className="font-semibold text-slate-200">₹{selectedOrder ? Number(selectedOrder.OrderValue).toLocaleString() : ""}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">Sales Executive:</span>
+                  <span className="font-semibold text-slate-200">{selectedOrder?.SalesExecutive}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">Courier:</span>
+                  <span className="font-semibold text-slate-200">{selectedOrder?.Courier}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">Expected Date:</span>
+                  <span className="font-semibold text-slate-200">{selectedOrder?.ExpectedDeliveryDate}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-800/40 pb-2">
+                  <span className="text-slate-400">Delay:</span>
+                  <span className="font-semibold text-red-400">{selectedOrder ? getDelayDays(selectedOrder) : ""} Days</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Address:</span>
+                  <span className="text-right text-slate-200 font-medium max-w-[150px] truncate" title={selectedOrder?.Address}>{selectedOrder?.Address} ({selectedOrder?.Region})</span>
+                </div>
+              </div>
 
-                {showEmailTemplate && (
-                  <div style={{ background: "rgba(59,130,246,0.02)", border: "1px solid rgba(59,130,246,0.15)", borderRadius: "14px", padding: "18px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                      <h4 style={{ margin: 0, fontSize: "0.95rem", color: "var(--accent-blue)", display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Mail size={16} strokeWidth={2.5} />
-                        Omnichannel Customer Outreach
-                      </h4>
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        {["Email", "SMS", "WhatsApp"].map(channel => (
-                          <button 
-                            key={channel}
-                            onClick={() => setSelectedChannel(channel)}
-                            style={{ 
-                              padding: "4px 10px", 
-                              fontSize: "0.7rem", 
-                              borderRadius: "20px", 
-                              border: selectedChannel === channel ? "1px solid var(--accent-blue)" : "1px solid var(--border-color)",
-                              background: selectedChannel === channel ? "rgba(59, 130, 246, 0.15)" : "transparent",
-                              color: selectedChannel === channel ? "var(--text-primary)" : "var(--text-secondary)",
-                              cursor: "pointer",
-                              fontWeight: selectedChannel === channel ? "700" : "500"
-                            }}
-                          >
-                            {channel}
-                          </button>
-                        ))}
-                      </div>
+              {/* Compensation Tracking */}
+              <div className="bg-slate-950/20 border border-slate-800/80 p-5 rounded-xl flex flex-col gap-3 text-xs">
+                <h5 className="uppercase text-[10px] font-bold text-slate-500 tracking-wider mb-1">Compensation Tracking</h5>
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b border-slate-800">
+                      <th className="pb-2 text-slate-400 font-semibold">Compensation Type</th>
+                      <th className="pb-2 text-slate-400 font-semibold text-right">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/40">
+                    <tr>
+                      <td className="py-2 text-slate-300">Refund</td>
+                      <td className="py-2 text-right font-semibold text-red-400">₹500</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 text-slate-300">Coupon</td>
+                      <td className="py-2 text-right font-semibold text-amber-400">₹1000</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 text-slate-300">Free Shipping</td>
+                      <td className="py-2 text-right font-semibold text-emerald-400">Yes</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="mt-2 p-3 bg-red-950/25 border border-red-900/30 rounded-lg flex justify-between items-center">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[9px] uppercase font-bold text-red-400/80 tracking-wider">Total Recovery Cost</span>
+                    <span className="text-[9px] text-slate-500">Recovery Cost This Month</span>
+                  </div>
+                  <span className="text-base font-extrabold text-red-400">₹1.8L</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Logs */}
+            <div className="flex flex-col gap-5">
+              {selectedOrder && (() => {
+                const sugg = getSmartSuggestion(selectedOrder);
+                return (
+                  <div className="border rounded-xl p-4 flex flex-col gap-2" style={{ backgroundColor: sugg.bg, borderColor: sugg.border }}>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-bold" style={{ color: sugg.color }}>{sugg.title}</span>
+                      <Badge className="text-[9px] uppercase tracking-wide px-2 py-0.5 font-bold" style={{ backgroundColor: sugg.color, color: "#fff" }}>
+                        {sugg.badge}
+                      </Badge>
                     </div>
-                    <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.78rem", background: "var(--bg-primary)", padding: "12px", borderRadius: "8px", border: "1px solid var(--border-color)", color: "var(--text-primary)", fontFamily: "inherit", lineHeight: "1.4" }}>
-                      {getOutreachTemplateText()}
-                    </pre>
-                    <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-                      <button className="btn btn-small" onClick={() => triggerOutreach(getOutreachTemplateText())}>Send via {selectedChannel}</button>
-                      <button className="btn btn-secondary btn-small" onClick={() => setShowEmailTemplate(false)}>Cancel</button>
+                    <p className="text-xs text-slate-400 leading-relaxed">{sugg.text}</p>
+                  </div>
+                );
+              })()}
+
+              {showEmailTemplate && (
+                <div className="bg-slate-900/40 border border-slate-800 p-4 rounded-xl flex flex-col gap-3">
+                  <div className="flex justify-between items-center flex-wrap gap-2">
+                    <h4 className="text-xs font-semibold text-blue-400 flex items-center gap-1.5">
+                      <Mail size={14} />
+                      Omnichannel Customer Outreach
+                    </h4>
+                    <div className="flex gap-1.5">
+                      {["Email", "SMS", "WhatsApp"].map(channel => (
+                        <Button 
+                          key={channel}
+                          variant={selectedChannel === channel ? "default" : "outline"}
+                          size="sm"
+                          className="h-6 text-[10px] px-2.5 rounded-full"
+                          onClick={() => setSelectedChannel(channel)}
+                        >
+                          {channel}
+                        </Button>
+                      ))}
                     </div>
                   </div>
-                )}
+                  <pre className="whitespace-pre-wrap text-[11px] bg-slate-950 p-3 rounded-lg border border-slate-800/80 text-slate-300 font-mono leading-relaxed max-h-[150px] overflow-y-auto">
+                    {getOutreachTemplateText()}
+                  </pre>
+                  <div className="flex gap-2">
+                    <Button size="sm" className="h-8 text-xs" onClick={() => triggerOutreach(getOutreachTemplateText())}>Send via {selectedChannel}</Button>
+                    <Button size="sm" variant="outline" className="h-8 text-xs text-slate-400" onClick={() => setShowEmailTemplate(false)}>Cancel</Button>
+                  </div>
+                </div>
+              )}
 
-                {/* ========== INTERACTIVE AUDIT TRAIL ========== */}
-                {(() => {
-                  const delay = getDelayDays(selectedOrder);
-                  const status = (selectedOrder.Status || "").toLowerCase();
-                  const hasLogs = (crmLogs[selectedOrder.OrderID] || []).length > 0;
-                  const hasCompensation = (crmLogs[selectedOrder.OrderID] || []).some(l => l.type === "Refund/Discount Issued");
-                  const isDelivered = status === "delivered";
-                  const riskProbability = selectedOrder.SlaBreachProbability || 0;
+              {/* ========== INTERACTIVE AUDIT TRAIL ========== */}
+              {selectedOrder && (() => {
+                const delay = getDelayDays(selectedOrder);
+                const status = (selectedOrder.Status || "").toLowerCase();
+                const hasLogs = (crmLogs[selectedOrder.OrderID] || []).length > 0;
+                const isDelivered = status === "delivered";
+                const riskProbability = selectedOrder.SlaBreachProbability || 0;
 
-                  const steps = [
-                    { label: "Transit Exception Detected", detail: riskProbability > 70 ? `High SLA Breach Probability (${riskProbability}%)` : "Package missed transit checkpoint", state: "completed", action: "View Ping" },
-                    { label: delay > 0 ? "Order Delayed" : "Risk Monitored", detail: delay > 0 ? `${delay} days past SLA` : "Within SLA", state: delay > 0 ? "danger-step" : "completed", action: "View Carrier" },
-                    { label: "Workflow Triggered", detail: "Automated retention & logistics escalation rule applied", state: delay > 0 || riskProbability > 70 ? "completed" : "pending", action: "View Rule" },
-                    { label: "Ticket Created", detail: delay > 0 || riskProbability > 70 ? "Assigned to CRM Queue" : "Pending Breach", state: delay > 0 || riskProbability > 70 ? "completed" : "pending", action: "View Ticket" },
-                    { label: hasLogs ? "Customer Contacted" : "Awaiting Outreach", detail: hasLogs ? "Retention interaction logged" : "Requires executive action", state: hasLogs ? "completed" : "active-step", action: hasLogs ? "Read Transcript" : "Draft Email" },
-                    { label: isDelivered ? "Issue Resolved ✓" : "Resolution Pending", detail: isDelivered ? "Closed & Delivered" : "Awaiting final delivery scan", state: isDelivered ? "completed" : "pending", action: isDelivered ? "View CSAT" : "Expedite" }
-                  ];
+                const steps = [
+                  { label: "Transit Exception Detected", detail: riskProbability > 70 ? `High SLA Breach Probability (${riskProbability}%)` : "Package missed transit checkpoint", state: "completed", action: "View Ping" },
+                  { label: delay > 0 ? "Order Delayed" : "Risk Monitored", detail: delay > 0 ? `${delay} days past SLA` : "Within SLA", state: delay > 0 ? "danger-step" : "completed", action: "View Carrier" },
+                  { label: "Workflow Triggered", detail: "Automated retention & logistics escalation rule applied", state: delay > 0 || riskProbability > 70 ? "completed" : "pending", action: "View Rule" },
+                  { label: "Ticket Created", detail: delay > 0 || riskProbability > 70 ? "Assigned to CRM Queue" : "Pending Breach", state: delay > 0 || riskProbability > 70 ? "completed" : "pending", action: "View Ticket" },
+                  { label: hasLogs ? "Customer Contacted" : "Awaiting Outreach", detail: hasLogs ? "Retention interaction logged" : "Requires executive action", state: hasLogs ? "completed" : "active-step", action: hasLogs ? "Read Transcript" : "Draft Email" },
+                  { label: isDelivered ? "Issue Resolved ✓" : "Resolution Pending", detail: isDelivered ? "Closed & Delivered" : "Awaiting final delivery scan", state: isDelivered ? "completed" : "pending", action: isDelivered ? "View CSAT" : "Expedite" }
+                ];
 
-                  return (
-                    <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", borderRadius: "14px", padding: "16px 20px" }}>
-                      <h4 style={{ margin: "0 0 14px 0", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: "8px", justifyContent: "space-between" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{ fontSize: "1.1rem" }}>🔍</span>
-                          Interactive Audit Trail
-                        </div>
-                        <span className="badge badge-blue" style={{ fontSize: "0.65rem", padding: "2px 6px" }}>Enterprise Compliance</span>
+                return (
+                  <div className="bg-slate-950/20 border border-slate-800 p-4 rounded-xl flex flex-col gap-2">
+                    <div className="flex justify-between items-center mb-1">
+                      <h4 className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                        <span>🔍</span>
+                        Interactive Audit Trail
                       </h4>
-                      <p style={{ margin: "0 0 15px 0", fontSize: "0.78rem", color: "var(--text-secondary)" }}>Traceable operational history for issue resolution and SLA accountability.</p>
-                      <div className="journey-timeline">
-                        {steps.map((step, idx) => (
-                          <div key={idx} className={`journey-step ${step.state}`} style={{ position: "relative" }}>
-                            <div className="journey-step-label">{step.label}</div>
-                            <div className="journey-step-detail">{step.detail}</div>
-                            {step.action && step.state !== "pending" && (
-                              <button 
-                                className="btn btn-secondary btn-small" 
-                                style={{ marginTop: "8px", padding: "3px 8px", fontSize: "0.65rem", borderRadius: "4px" }}
-                                onClick={(e) => { e.stopPropagation(); alert(`Audit Log Action Triggered: ${step.action}`); }}
-                              >
-                                {step.action}
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
+                      <Badge variant="blue" className="text-[9px] font-bold px-1.5 py-0.5">Enterprise Compliance</Badge>
                     </div>
-                  );
-                })()}
-
-                <div>
-                  <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem" }}>📜 Contact Logs</h4>
-                  {(crmLogs[selectedOrder.OrderID] || []).length === 0 ? (
-                    <div style={{ padding: "20px", textAlign: "center", border: "1px dashed var(--border-color)", borderRadius: "10px", color: "var(--text-secondary)", fontSize: "0.85rem" }}>
-                      No prior outreach notes logged for this delay.
-                    </div>
-                  ) : (
-                    <div className="crm-logs-list" style={{ maxHeight: "200px" }}>
-                      {(crmLogs[selectedOrder.OrderID] || []).map((log, index) => (
-                        <div className="crm-log-item" key={index} style={{ borderLeft: "3px solid var(--accent-blue)", borderRadius: "0 10px 10px 0" }}>
-                          <div className="crm-log-header">
-                            <span style={{ color: "var(--accent-blue)", fontWeight: "600" }}>{log.type}</span>
-                            <span>{log.timestamp}</span>
-                          </div>
-                          <div className="crm-log-body" style={{ marginTop: "5px" }}>{log.text}</div>
+                    <p className="text-[10px] text-slate-500 leading-tight">Traceable operational history for issue resolution and SLA accountability.</p>
+                    <div className="journey-timeline mt-2">
+                      {steps.map((step, idx) => (
+                        <div key={idx} className={`journey-step ${step.state}`} style={{ position: "relative" }}>
+                          <div className="journey-step-label text-xs font-semibold text-slate-300">{step.label}</div>
+                          <div className="journey-step-detail text-[10px] text-slate-500 mt-0.5">{step.detail}</div>
+                          {step.action && step.state !== "pending" && (
+                            <Button 
+                              variant="secondary"
+                              size="sm"
+                              className="h-5 text-[9px] px-2 mt-2"
+                              onClick={(e) => { e.stopPropagation(); alert(`Audit Log Action Triggered: ${step.action}`); }}
+                            >
+                              {step.action}
+                            </Button>
+                          )}
                         </div>
                       ))}
                     </div>
-                  )}
-                </div>
-
-                <form onSubmit={handleAddNoteSubmit} style={{ borderTop: "1px solid var(--border-color)", paddingTop: "15px" }}>
-                  <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem" }}>✏️ Log Phone Call or Internal Note</h4>
-                  <div style={{ display: "flex", gap: "15px", marginBottom: "10px", flexWrap: "wrap" }}>
-                    <div style={{ flex: "1", minWidth: "200px", display: "flex", flexDirection: "column", gap: "4px" }}>
-                      <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: "600" }}>Action Type</span>
-                      <select 
-                        value={actionType} 
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setActionType(val);
-                          if (val === "Omnichannel Outreach") setShowEmailTemplate(true);
-                          else setShowEmailTemplate(false);
-                        }}
-                        style={{ width: "100%", boxSizing: "border-box" }}
-                      >
-                        <option value="Customer Outreach">📞 Customer Phone Call</option>
-                        <option value="Logistics Escalation">🚨 Logistics Escalation</option>
-                        <option value="Omnichannel Outreach">✉️ Message / Email Outreach</option>
-                        <option value="Refund/Discount Issued">💸 Compensation Logged</option>
-                        <option value="Other">📝 Internal Notes</option>
-                      </select>
-                    </div>
-                    <div style={{ flex: "1", minWidth: "200px", display: "flex", flexDirection: "column", gap: "4px" }}>
-                      <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: "600" }}>Customer Response</span>
-                      <select 
-                        value={customerResponse} 
-                        onChange={(e) => setCustomerResponse(e.target.value)}
-                        style={{ width: "100%", boxSizing: "border-box" }}
-                      >
-                        <option value="No Reply">⏳ No Reply</option>
-                        <option value="Accepted Coupon">✅ Accepted Coupon</option>
-                        <option value="Requested Refund">💸 Requested Refund</option>
-                        <option value="Wants Callback">📞 Wants Callback</option>
-                        <option value="Escalated Complaint">🚨 Escalated Complaint</option>
-                      </select>
-                    </div>
                   </div>
-                  <textarea
-                    placeholder="Enter phone call log details..."
-                    value={noteText}
-                    onChange={(e) => setNoteText(e.target.value)}
-                    required
-                  />
-                  <button type="submit" className="btn btn-small" style={{ marginTop: "8px" }}>Log Communication Note</button>
-                </form>
+                );
+              })()}
+
+              <div className="flex flex-col gap-2">
+                <h4 className="text-xs font-semibold text-slate-200 flex items-center gap-1">
+                  <span>📜</span> Contact Logs
+                </h4>
+                {selectedOrder && (crmLogs[selectedOrder.OrderID] || []).length === 0 ? (
+                  <div className="p-6 text-center border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
+                    No prior outreach notes logged for this delay.
+                  </div>
+                ) : (
+                  <div className="crm-logs-list max-h-[160px] overflow-y-auto space-y-2 pr-1">
+                    {selectedOrder && (crmLogs[selectedOrder.OrderID] || []).map((log, index) => (
+                      <div className="crm-log-item p-3 border-l-2 border-blue-500 bg-slate-950/40 rounded-r-lg text-xs" key={index}>
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="font-semibold text-blue-400">{log.type}</span>
+                          <span className="text-[10px] text-slate-500">{log.timestamp}</span>
+                        </div>
+                        <div className="text-slate-300 text-[11px] leading-relaxed">{log.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-            </div>
-
-            <div className="modal-footer" style={{ background: "var(--bg-tertiary)", borderTop: "1px solid var(--border-color)" }}>
-              <button className="btn btn-secondary" onClick={() => setSelectedOrder(null)}>Close Outreach Desk</button>
+              <form onSubmit={handleAddNoteSubmit} className="border-t border-slate-800 pt-4 flex flex-col gap-3">
+                <h4 className="text-xs font-semibold text-slate-200 flex items-center gap-1">
+                  <span>✏️</span> Log Phone Call or Internal Note
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action Type</span>
+                    <select 
+                      value={actionType} 
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setActionType(val);
+                        if (val === "Omnichannel Outreach") setShowEmailTemplate(true);
+                        else setShowEmailTemplate(false);
+                      }}
+                      className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="Customer Outreach">📞 Customer Phone Call</option>
+                      <option value="Logistics Escalation">🚨 Logistics Escalation</option>
+                      <option value="Omnichannel Outreach">✉️ Message / Email Outreach</option>
+                      <option value="Refund/Discount Issued">💸 Compensation Logged</option>
+                      <option value="Other">📝 Internal Notes</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Customer Response</span>
+                    <select 
+                      value={customerResponse} 
+                      onChange={(e) => setCustomerResponse(e.target.value)}
+                      className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="No Reply">⏳ No Reply</option>
+                      <option value="Accepted Coupon">✅ Accepted Coupon</option>
+                      <option value="Requested Refund">💸 Requested Refund</option>
+                      <option value="Wants Callback">📞 Wants Callback</option>
+                      <option value="Escalated Complaint">🚨 Escalated Complaint</option>
+                    </select>
+                  </div>
+                </div>
+                <textarea
+                  placeholder="Enter phone call log details..."
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  required
+                  className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-3 text-xs h-20 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+                />
+                <Button type="submit" size="sm" className="w-full h-9 text-xs">Log Communication Note</Button>
+              </form>
             </div>
           </div>
-        </div>
-      )}
+          
+          <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
+            <Button variant="secondary" size="sm" onClick={() => setSelectedOrder(null)}>Close Outreach Desk</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ==========================================
           ROOT CAUSE DISTRIBUTION

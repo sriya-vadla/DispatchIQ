@@ -20,6 +20,10 @@ import {
 import StatusChart from "./StatusChart";
 import RevenueDelayTrendChart from "./RevenueDelayTrendChart";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+
 // Deterministic helper to get customer feedback & sentiment analysis
 const getOrderFeedback = (order) => {
   if (!order) return null;
@@ -1023,121 +1027,98 @@ export default function AnalyticsView({
         </div>
       )}
 
-      {/* AI Customer Feedback Analysis Modal */}
-      {selectedFeedbackOrder && (() => {
-        const feedback = getOrderFeedback(selectedFeedbackOrder);
-        return (
-          <div className="modal-overlay" style={{ zIndex: 1100 }}>
-            <div className="modal-content" style={{ maxWidth: "600px", background: "var(--bg-secondary)", border: "1px solid var(--border-color)", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.5)" }}>
-              <div className="modal-header" style={{ borderBottom: "1px solid var(--border-color)", background: "var(--bg-tertiary)" }}>
-                <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "1.15rem", fontWeight: "700" }}>
-                  🧠 AI Customer Feedback Analysis
-                </h3>
-                <button className="modal-close" onClick={() => setSelectedFeedbackOrder(null)}>&times;</button>
-              </div>
-              <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: "20px", padding: "24px" }}>
-                
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
-                  <div>
-                    <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Customer</label>
-                    <p style={{ margin: "4px 0 0 0", fontSize: "1.05rem", fontWeight: "700", color: "var(--text-primary)" }}>{selectedFeedbackOrder.Customer}</p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Rating</label>
-                    <p style={{ margin: "4px 0 0 0", fontSize: "1.05rem", fontWeight: "700", color: "var(--accent-red)" }}>
-                      ⭐ {getCustomerCSAT(selectedFeedbackOrder).toFixed(1)} / 5.0
-                    </p>
-                  </div>
-                </div>
+      {/* AI Customer Feedback Analysis Dialog */}
+      <Dialog open={!!selectedFeedbackOrder} onOpenChange={(open) => { if (!open) setSelectedFeedbackOrder(null); }}>
+        <DialogContent className="max-w-[600px] bg-slate-900 border border-slate-800 text-slate-100 p-0 overflow-hidden">
+          {selectedFeedbackOrder && (() => {
+            const feedback = getOrderFeedback(selectedFeedbackOrder);
+            return (
+              <>
+                <DialogHeader className="p-6 pb-4 border-b border-slate-800 bg-slate-900/55">
+                  <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-100">
+                    <span>🧠</span> AI Customer Feedback Analysis
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-slate-400">
+                    AI-driven customer feedback sentiment analysis and churn prevention metrics.
+                  </DialogDescription>
+                </DialogHeader>
 
-                <div>
-                  <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Comment</label>
-                  <div style={{
-                    background: "rgba(0, 0, 0, 0.2)",
-                    border: "1px solid var(--border-color)",
-                    borderRadius: "8px",
-                    padding: "14px 16px",
-                    marginTop: "6px",
-                    fontSize: "0.92rem",
-                    lineHeight: "1.5",
-                    fontStyle: "italic",
-                    color: "var(--text-primary)"
-                  }}>
-                    "{feedback.comment}"
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
-                  <div>
-                    <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em", marginBottom: "8px", display: "block" }}>
-                      Detected Issues
-                    </label>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                      {feedback.detectedIssues.map((issue, i) => (
-                        <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.88rem", color: "#6ee7b7" }}>
-                          <span style={{ fontWeight: "700" }}>✓</span>
-                          <span>{issue}</span>
-                        </div>
-                      ))}
+                <div className="p-6 flex flex-col gap-5">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Customer</span>
+                      <p className="text-sm font-semibold text-slate-200 mt-1">{selectedFeedbackOrder.Customer}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rating</span>
+                      <p className="text-sm font-semibold text-red-400 mt-1">
+                        ⭐ {getCustomerCSAT(selectedFeedbackOrder).toFixed(1)} / 5.0
+                      </p>
                     </div>
                   </div>
-                  
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    <div>
-                      <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em", display: "block", marginBottom: "4px" }}>
-                        Sentiment
-                      </label>
-                      <span className={`badge ${
-                        feedback.sentiment === "Critical" ? "badge-red" :
-                        feedback.sentiment === "Negative" ? "badge-red" :
-                        feedback.sentiment === "Frustrated" ? "badge-amber" : "badge-blue"
-                      }`} style={{ fontSize: "0.8rem", padding: "4px 10px" }}>
-                        {feedback.sentimentEmoji} {feedback.sentiment}
-                      </span>
+
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Comment</span>
+                    <div className="bg-slate-950/40 border border-slate-800 p-4 rounded-xl text-xs text-slate-300 italic leading-relaxed">
+                      "{feedback.comment}"
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="flex flex-col gap-2">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Detected Issues</span>
+                      <div className="flex flex-col gap-1.5 mt-1 text-xs">
+                        {feedback.detectedIssues.map((issue, i) => (
+                          <div key={i} className="flex items-center gap-2 text-emerald-400">
+                            <span className="font-bold">✓</span>
+                            <span>{issue}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                     
-                    <div>
-                      <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em", display: "block", marginBottom: "4px" }}>
-                        Churn Risk
-                      </label>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <div style={{ flex: 1, height: "6px", background: "rgba(255,255,255,0.1)", borderRadius: "3px", overflow: "hidden" }}>
-                          <div style={{ width: `${feedback.churnRisk}%`, height: "100%", background: "var(--accent-red)" }} />
+                    <div className="flex flex-col gap-3">
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Sentiment</span>
+                        <div className="mt-1.5">
+                          <Badge variant={
+                            feedback.sentiment === "Critical" || feedback.sentiment === "Negative" ? "destructive" :
+                            feedback.sentiment === "Frustrated" ? "warning" : "blue"
+                          } className="text-xs px-2.5 py-0.5 font-bold">
+                            {feedback.sentimentEmoji} {feedback.sentiment}
+                          </Badge>
                         </div>
-                        <span style={{ fontSize: "0.9rem", fontWeight: "700", color: "var(--accent-red)" }}>{feedback.churnRisk}%</span>
+                      </div>
+                      
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Churn Risk</span>
+                        <div className="flex items-center gap-3 mt-1.5">
+                          <div className="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div className="h-full bg-red-500" style={{ width: `${feedback.churnRisk}%` }} />
+                          </div>
+                          <span className="text-xs font-bold text-red-400">{feedback.churnRisk}%</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "15px" }}>
-                  <label style={{ fontSize: "0.72rem", color: "var(--text-secondary)", textTransform: "uppercase", fontWeight: "700", letterSpacing: "0.05em" }}>Recommended Action</label>
-                  <div style={{
-                    background: "rgba(59, 130, 246, 0.05)",
-                    border: "1px solid rgba(59, 130, 246, 0.2)",
-                    borderRadius: "8px",
-                    padding: "12px 15px",
-                    marginTop: "6px",
-                    fontSize: "0.88rem",
-                    fontWeight: "600",
-                    color: "#93c5fd",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px"
-                  }}>
-                    <span>⚡</span>
-                    <span>{feedback.recommendedAction}</span>
+                  <div className="border-t border-slate-800/80 pt-4 flex flex-col gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Recommended Action</span>
+                    <div className="bg-blue-950/20 border border-blue-900/30 rounded-xl p-3 text-xs font-semibold text-blue-300 flex items-center gap-2 mt-1">
+                      <span>⚡</span>
+                      <span>{feedback.recommendedAction}</span>
+                    </div>
                   </div>
                 </div>
 
-              </div>
-              <div className="modal-footer" style={{ background: "var(--bg-tertiary)", borderTop: "1px solid var(--border-color)" }}>
-                <button className="btn btn-secondary btn-small" onClick={() => setSelectedFeedbackOrder(null)}>Close</button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+                <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
+                  <Button variant="secondary" size="sm" onClick={() => setSelectedFeedbackOrder(null)}>Close</Button>
+                </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
 
     </div>
   );
