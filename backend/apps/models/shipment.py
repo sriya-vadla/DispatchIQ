@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     UniqueConstraint,
+    CheckConstraint,
     func,
 )
 
@@ -45,6 +46,11 @@ class Shipment(Base):
             "tracking_number",
             name="uq_shipments_company_tracking"
         ),
+        UniqueConstraint(
+            "company_id",
+            "order_id",
+            name="uq_shipments_company_order",
+        ),
         ForeignKeyConstraint(
             ["company_id", "order_id"],
             ["orders.company_id", "orders.order_id"],
@@ -59,5 +65,15 @@ class Shipment(Base):
             ["company_id", "region_id"],
             ["regions.company_id", "regions.region_id"],
             name="fk_shipments_company_region"
+        ),
+        CheckConstraint(
+            "shipping_cost IS NULL OR shipping_cost >= 0",
+            name="ck_shipments_shipping_cost_nonnegative",
+        ),
+        CheckConstraint(
+            "shipment_status IS NULL OR shipment_status IN "
+            "('Pending', 'Dispatched', 'In Transit', 'Out for Delivery', "
+            "'Delivered', 'Failed', 'Returned', 'Cancelled')",
+            name="ck_shipments_status",
         ),
     )

@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     UniqueConstraint,
+    CheckConstraint,
     func,
 )
 
@@ -60,5 +61,18 @@ class Order(Base):
             ["company_id", "created_by"],
             ["users.company_id", "users.user_id"],
             name="fk_orders_company_user"
+        ),
+        CheckConstraint(
+            "quantity > 0",
+            name="ck_orders_quantity_positive",
+        ),
+        CheckConstraint(
+            "order_status IS NULL OR order_status IN "
+            "('Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled')",
+            name="ck_orders_status",
+        ),
+        CheckConstraint(
+            "priority IS NULL OR priority IN ('Low', 'Normal', 'High', 'Urgent')",
+            name="ck_orders_priority",
         ),
     )
